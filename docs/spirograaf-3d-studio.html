@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spirograaf 3D Studio</title>
+<meta name="description" content="Professionele interactieve 3D-spirograaf met tandwielen, lagen, 3D-vervormingen, animatie, geluid, galerij en export.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌀</text></svg>">
+<style>
+:root{--bg:#05060c;--panel:rgba(14,17,32,.86);--panel2:rgba(22,26,48,.92);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);
+--text:#eef1f8;--muted:#9aa3bb;--dim:#6b7390;--acc:#7c5cff;--acc2:#00e0ff;--hot:#ff3cac;--gold:#ffc861;--radius:14px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:14px;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--acc2)}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#2a3150;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+
+/* top bar */
+.top{position:fixed;inset:0 0 auto 0;height:60px;display:flex;align-items:center;gap:14px;padding:0 16px;z-index:30;
+ background:linear-gradient(180deg,rgba(6,7,16,.96),rgba(6,7,16,.78));border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:11px;min-width:max-content}
+.brand svg{width:36px;height:36px;filter:drop-shadow(0 0 8px rgba(124,92,255,.7))}
+.brand h1{margin:0;font-size:16.5px;letter-spacing:.3px}
+.brand small{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
+.spacer{flex:1}
+.tbtn{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.05);font-size:13.5px;white-space:nowrap;transition:.15s}
+.tbtn:hover{background:rgba(255,255,255,.11)}
+.tbtn.hero{border:0;background:linear-gradient(135deg,var(--acc),var(--hot));font-weight:600;box-shadow:0 6px 20px rgba(124,92,255,.35)}
+.tbtn.hero:hover{filter:brightness(1.1)}
+.tbtn .k{font-size:15px}
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:6px;display:none;box-shadow:0 20px 50px rgba(0,0,0,.6);z-index:40}
+.menu.open{display:block}
+.menu button{display:flex;width:100%;gap:10px;align-items:center;text-align:left;background:none;border:0;padding:9px 11px;border-radius:8px}
+.menu button:hover{background:rgba(255,255,255,.08)}
+.menu small{color:var(--muted);margin-left:auto;font-size:11.5px}
+
+/* stage */
+#stage{position:fixed;inset:60px 0 0 0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#cv.drag{cursor:grabbing}
+
+/* side panel */
+.side{position:absolute;top:14px;left:14px;bottom:92px;width:350px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.5);z-index:10;transition:transform .3s,opacity .3s}
+.side.hidden{transform:translateX(-110%);opacity:0;pointer-events:none}
+.layers{display:flex;gap:6px;padding:12px 12px 8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.lchip{display:flex;align-items:center;gap:7px;padding:6px 8px 6px 10px;border-radius:20px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font-size:12.5px}
+.lchip.act{border-color:rgba(124,92,255,.9);background:rgba(124,92,255,.18)}
+.lchip i{width:11px;height:11px;border-radius:50%;flex:none}
+.lchip .eye{opacity:.75;font-size:12px;padding:0 2px;background:none;border:0}
+.lchip.off{opacity:.45}
+.ladd{padding:6px 11px;border-radius:20px;border:1px dashed var(--line2);background:none;font-size:12.5px;color:var(--muted)}
+.ladd:hover{color:var(--text);border-color:var(--acc)}
+.tabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:10px 2px;color:var(--muted);font-size:12.5px}
+.tabs button.act{color:var(--text);border-bottom-color:var(--acc2)}
+.pbody{flex:1;overflow:auto;padding:12px 14px 18px}
+.sec{margin:4px 0 14px}
+.sec h4{margin:0 0 9px;font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+.ctl{margin-bottom:11px}
+.ctl label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.ctl output{color:var(--text);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;appearance:none;-webkit-appearance:none;height:5px;border-radius:5px;background:linear-gradient(90deg,var(--acc),var(--acc2));outline:none;opacity:.9}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(124,92,255,.45);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 3px rgba(124,92,255,.45)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{padding:6px 10px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font-size:12.5px}
+.chip:hover{background:rgba(255,255,255,.09)}
+.chip.act{background:rgba(0,224,255,.14);border-color:rgba(0,224,255,.7);color:#d4f8ff}
+.types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.type{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border-radius:11px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font-size:11.5px;text-align:center;line-height:1.2}
+.type b{font-size:20px;font-weight:400}
+.type.act{border-color:rgba(124,92,255,.95);background:rgba(124,92,255,.18)}
+.type:hover{background:rgba(255,255,255,.08)}
+.tdesc{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.45}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px;cursor:pointer}
+.toggle small{display:block;color:var(--dim);font-size:11.5px}
+.sw{position:relative;width:38px;height:21px;border-radius:21px;background:#2a3150;flex:none;transition:.2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on .sw{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.toggle.on .sw:after{left:20px}
+.pals{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pal{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font-size:11.5px;text-align:left}
+.pal i{display:block;height:12px;border-radius:6px}
+.pal.act{border-color:rgba(0,224,255,.8);background:rgba(0,224,255,.08)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.stat div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.stat span{display:block;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim)}
+.stat b{font-size:14px}
+.kit{display:flex;flex-wrap:wrap;gap:4px}
+.kit button{width:36px;padding:5px 0;border-radius:8px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font-size:12px}
+.kit button.act{background:rgba(255,200,97,.2);border-color:var(--gold)}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.sbtn{padding:6px 10px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.05);font-size:12.5px}
+.sbtn:hover{background:rgba(255,255,255,.12)}
+.sbtn.danger:hover{background:rgba(255,80,80,.2);border-color:rgba(255,80,80,.6)}
+input[type=color]{width:42px;height:28px;border:1px solid var(--line2);border-radius:8px;background:none;padding:2px;cursor:pointer}
+.note{font-size:11.5px;color:var(--dim);line-height:1.45;margin-top:6px}
+
+/* hud */
+.hud{position:absolute;left:14px;right:14px;bottom:14px;height:64px;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px);z-index:10}
+.pbtn{width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--acc),var(--acc2));font-size:17px;flex:none;box-shadow:0 4px 16px rgba(0,224,255,.3)}
+.ibtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.05);flex:none}
+.ibtn:hover{background:rgba(255,255,255,.12)}
+.ibtn.on{background:rgba(0,224,255,.16);border-color:rgba(0,224,255,.7)}
+.prog{flex:1;min-width:80px;display:flex;flex-direction:column;gap:4px}
+.prog .lbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.hstat{font-size:12px;color:var(--muted);min-width:max-content;text-align:right;line-height:1.35}
+.hstat b{color:var(--text)}
+.toast{position:absolute;left:50%;top:18px;transform:translateX(-50%) translateY(-20px);opacity:0;padding:10px 18px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);font-size:13.5px;z-index:50;transition:.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.fab{position:absolute;top:14px;left:14px;z-index:11;display:none}
+.side.hidden ~ .fab{display:inline-flex}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(2,3,8,.72);backdrop-filter:blur(6px);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.mbox{width:min(1100px,100%);max-height:calc(100vh - 40px);overflow:auto;background:linear-gradient(180deg,#121630,#0b0e1f);border:1px solid var(--line2);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.mhead{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line);background:rgba(15,18,38,.97);z-index:2}
+.mhead h2{margin:0;font-size:20px;flex:1}
+.mbody{padding:20px 22px 26px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.gcard{border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:#070912;text-align:left;padding:0;transition:.2s}
+.gcard:hover{transform:translateY(-3px);border-color:rgba(124,92,255,.8);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.gcard canvas{display:block;width:100%;aspect-ratio:1}
+.gcard div{padding:9px 12px 11px}
+.gcard b{display:block;font-size:14px}
+.gcard small{color:var(--muted);font-size:12px}
+.learn h3{margin:22px 0 8px;font-size:16px;color:var(--gold)}
+.learn h3:first-child{margin-top:0}
+.learn p,.learn li{color:#d3d8e8;line-height:1.6;font-size:14.5px}
+.formula{font-family:Consolas,"Cascadia Mono",monospace;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;font-size:13.5px;color:#cfe9ff;overflow:auto;white-space:pre}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.links{display:flex;flex-direction:column;gap:6px}
+.links a{display:flex;justify-content:space-between;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);text-decoration:none;color:var(--text)}
+.links a:hover{border-color:rgba(0,224,255,.6)}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border-radius:6px;border:1px solid var(--line2);background:rgba(255,255,255,.06);font-family:inherit;font-size:12px}
+textarea{width:100%;min-height:130px;background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:10px;font-family:Consolas,monospace;font-size:12px}
+
+@media (max-width:900px){
+ .brand small,.tbtn .t{display:none}
+ .side{width:auto;right:14px;bottom:88px;top:auto;height:52%}
+ .hstat{display:none}
+ .lgrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e0ff"/><stop offset=".5" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff3cac"/></linearGradient></defs>
+   <path fill="none" stroke="url(#bg1)" stroke-width="2.2" d="M32 6c9 0 14 10 8 16s-18 2-20 10 6 18 14 16 12-12 6-18-20-4-22 4 4 20 14 20"/>
+   <circle cx="32" cy="32" r="27" fill="none" stroke="url(#bg1)" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 3"/></svg>
+  <div><h1>Spirograaf 3D Studio</h1><small>Tandwielen · wiskunde · kunst</small></div>
+ </div>
+ <span class="spacer"></span>
+ <button class="tbtn hero" id="bSurprise" type="button" title="Verras me (R)"><span class="k">🎲</span><span class="t">Verras me</span></button>
+ <button class="tbtn" id="bGallery" type="button"><span class="k">🖼️</span><span class="t">Galerij</span></button>
+ <button class="tbtn" id="bLearn" type="button"><span class="k">📖</span><span class="t">Uitleg</span></button>
+ <div class="menuwrap"><button class="tbtn" id="bExport" type="button"><span class="k">⬇️</span><span class="t">Exporteren</span></button>
+  <div class="menu" id="mExport">
+   <button type="button" data-x="png2">🖼️ PNG (2×)<small>scherm × 2</small></button>
+   <button type="button" data-x="png4">🖨️ PNG 4K<small>3840 px</small></button>
+   <button type="button" data-x="svg">✒️ SVG (vector)<small>voor plotter/print</small></button>
+   <button type="button" data-x="share">🔗 Deelcode kopiëren<small>JSON</small></button>
+   <button type="button" data-x="load">📥 Deelcode laden</button>
+  </div></div>
+ <button class="tbtn" id="bFull" type="button" title="Volledig scherm (F)"><span class="k">⛶</span></button>
+</header>
+
+<div id="stage">
+ <canvas id="cv" aria-label="3D-spirograaf"></canvas>
+ <aside class="side" id="side">
+  <div class="layers" id="layers"></div>
+  <div class="tabs" id="tabs">
+   <button type="button" data-t="vorm" class="act">Vorm</button>
+   <button type="button" data-t="3d">3D</button>
+   <button type="button" data-t="kleur">Kleur</button>
+   <button type="button" data-t="beweging">Beweging</button>
+   <button type="button" data-t="fx">Effecten</button>
+  </div>
+  <div class="pbody" id="pbody"></div>
+ </aside>
+ <button class="tbtn fab" id="bShow" type="button">☰ Paneel</button>
+ <div class="hud">
+  <button class="ibtn" id="hPanel" type="button" title="Paneel tonen/verbergen (H)">☰</button>
+  <button class="ibtn" id="hRestart" type="button" title="Opnieuw tekenen">⟲</button>
+  <button class="pbtn" id="hPlay" type="button" title="Afspelen/pauze (spatie)">⏸</button>
+  <div class="prog"><div class="lbl"><span id="hMode">Opbouwen</span><span id="hPct">0%</span></div><input type="range" id="hScrub" min="0" max="1000" value="0" aria-label="Voortgang"></div>
+  <button class="ibtn" id="hGears" type="button" title="Tandwielen (G)">⚙️</button>
+  <button class="ibtn" id="hSound" type="button" title="Geluid (M)">🔇</button>
+  <button class="ibtn" id="hRot" type="button" title="Auto-rotatie">🔄</button>
+  <div class="hstat" id="hStat"></div>
+ </div>
+ <div class="toast" id="toast"></div>
+</div>
+
+<div class="modal" id="mGallery"><div class="mbox"><div class="mhead"><h2>🖼️ Galerij</h2><button class="sbtn" type="button" data-close>Sluiten ✕</button></div><div class="mbody"><p class="note" style="margin:0 0 14px;font-size:13px">Klik op een ontwerp om het te laden. Daarna kun je alles verder aanpassen.</p><div class="gal" id="gal"></div></div></div></div>
+<div class="modal" id="mLoad"><div class="mbox" style="width:min(640px,100%)"><div class="mhead"><h2>📥 Deelcode laden</h2><button class="sbtn" type="button" data-close>Sluiten ✕</button></div><div class="mbody"><textarea id="loadTxt" placeholder="Plak hier een deelcode…"></textarea><div class="row" style="margin-top:10px"><button class="tbtn hero" type="button" id="loadGo">Laden</button></div></div></div></div>
+<div class="modal" id="mLearn"><div class="mbox"><div class="mhead"><h2>📖 Hoe werkt een spirograaf?</h2><button class="sbtn" type="button" data-close>Sluiten ✕</button></div><div class="mbody learn" id="learn"></div></div></div>
+
+<script>
+/* ===================== HELPERS ===================== */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const gcd = (a, b) => { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) [a, b] = [b, a % b]; return a || 1; };
+const hexRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const rnd = (a, b) => a + Math.random() * (b - a), rint = (a, b) => Math.floor(rnd(a, b + 1)), pick = a => a[Math.floor(Math.random() * a.length)];
+const clone = o => JSON.parse(JSON.stringify(o, (k, v) => k.startsWith("_") ? undefined : v));
+const fmt = (v, d = 2) => Number(v).toLocaleString("nl-NL", {maximumFractionDigits: d});
+
+/* ===================== PALETTES ===================== */
+const PALETTES = {
+ "Neon": ["#00f0ff", "#7a5cff", "#ff3cac", "#ffb000"],
+ "Regenboog": ["#ff1f5a", "#ff8c00", "#ffe600", "#2bff88", "#00c8ff", "#7a5cff", "#ff00d4"],
+ "Zonsondergang": ["#ff5e62", "#ff9966", "#ffd166", "#f783ac", "#845ef7"],
+ "Oceaan": ["#023e8a", "#0096c7", "#48cae4", "#ade8f4", "#00b4d8"],
+ "Aurora": ["#00ffa3", "#03e1ff", "#7b2ff7", "#f107a3", "#29ffc6"],
+ "Messing": ["#6b4423", "#b8860b", "#e0b45a", "#f6e0a3", "#9c6b30"],
+ "Vaporwave": ["#ff71ce", "#01cdfe", "#05ffa1", "#b967ff", "#fffb96"],
+ "Vuur": ["#5c0000", "#c1121f", "#ff4d00", "#ffb000", "#fff3b0"],
+ "IJs": ["#ffffff", "#a5d8ff", "#4dabf7", "#1c7ed6", "#e7f5ff"],
+ "Inkt": ["#0b1d51", "#1d3557", "#457b9d", "#7b2cbf", "#2b2d42"],
+ "Goud & zilver": ["#fff1c1", "#d4af37", "#c0c0c0", "#ffffff", "#b8860b"],
+ "Bos": ["#1b4332", "#2d6a4f", "#52b788", "#b7e4c7", "#d8f3dc"]
+};
+const PAL_RGB = {}; for (const k in PALETTES) PAL_RGB[k] = PALETTES[k].map(hexRGB);
+function samplePal(name, t, cyc, out) {
+ const P = PAL_RGB[name] || PAL_RGB.Neon, n = P.length;
+ let a, b, f;
+ if (cyc) { t = ((t % 1) + 1) % 1; f = t * n; a = Math.floor(f) % n; b = (a + 1) % n; f -= Math.floor(f); }
+ else { t = clamp(t, 0, 1); f = t * (n - 1); a = Math.min(n - 1, Math.floor(f)); b = Math.min(n - 1, a + 1); f -= a; }
+ out[0] = P[a][0] + (P[b][0] - P[a][0]) * f; out[1] = P[a][1] + (P[b][1] - P[a][1]) * f; out[2] = P[a][2] + (P[b][2] - P[a][2]) * f;
+ return out;
+}
+
+/* ===================== CURVE TYPES ===================== */
+const TYPES = {
+ hypo: {name: "Hypotrochoïde", icon: "⚙️", gears: true, morph: "d", desc: "De klassieke spirograaf: een tandwiel rolt binnen in een getande ring. De pen zit in een gat op afstand d van het midden van het wiel.",
+  params: [["R", "Ring (tanden)", 30, 160, 1, 96], ["r", "Wiel (tanden)", 8, 150, 1, 52], ["d", "Pengat (afstand)", 0, 1.6, .01, .8]]},
+ epi: {name: "Epitrochoïde", icon: "🌼", gears: true, morph: "d", desc: "Het wiel rolt om de buitenkant van de ring. Dat geeft bloemen met naar buiten gekeerde lussen.",
+  params: [["R", "Ring (tanden)", 20, 150, 1, 60], ["r", "Wiel (tanden)", 8, 120, 1, 24], ["d", "Pengat (afstand)", 0, 1.6, .01, .9]]},
+ sphere: {name: "Bol-spirograaf", icon: "🌐", morph: "amp", desc: "Een spirograaf op het oppervlak van een bol: de pen draait rond en golft tegelijk tussen noord en zuid.",
+  params: [["p", "Golven", 1, 40, 1, 7], ["q", "Rondes", 1, 20, 1, 3], ["amp", "Golfhoogte", .05, 1, .01, .85], ["tw", "Verdraaiing", 0, 1, .01, .2]]},
+ torus: {name: "Torusknoop", icon: "🍩", morph: "ratio", desc: "Een lijn die p keer om de as en q keer door het gat van een donut gaat. Als p en q geen gemeenschappelijke deler hebben, ontstaat één knoop.",
+  params: [["p", "Rond de as (p)", 1, 20, 1, 3], ["q", "Door het gat (q)", 1, 30, 1, 7], ["ratio", "Buisdikte", .1, .95, .01, .45]]},
+ liss: {name: "Lissajous 3D", icon: "〰️", morph: "ph", desc: "Drie trillingen loodrecht op elkaar. De verhouding van de frequenties bepaalt de vorm – bekend van oscilloscopen.",
+  params: [["a", "Frequentie X", 1, 15, 1, 3], ["b", "Frequentie Y", 1, 15, 1, 4], ["c", "Frequentie Z", 1, 15, 1, 5], ["ph", "Faseverschil", 0, 3.1416, .01, .6]]},
+ harmo: {name: "Harmonograaf", icon: "🕰️", morph: "ph", desc: "Een 19e-eeuwse tekenmachine met slingers. Door de demping spiraalt de lijn langzaam naar binnen.",
+  params: [["f1", "Slinger 1", 1, 6, .001, 2.01], ["f2", "Slinger 2", 1, 6, .001, 3], ["f3", "Slinger 3", 1, 6, .001, 2.995], ["damp", "Demping", 0, .03, .0005, .006], ["ph", "Fase", 0, 3.1416, .01, .8]]},
+ fourier: {name: "Epicykels", icon: "🌀", morph: "a2", desc: "Cirkels die op cirkels draaien (zoals bij Ptolemaeus en Fourier). Kleine wijzigingen in de frequenties geven totaal andere sterren.",
+  params: [["n2", "Frequentie cirkel 2", -20, 20, 1, 7], ["a2", "Straal cirkel 2", 0, 1, .01, .5], ["n3", "Frequentie cirkel 3", -30, 30, 1, -17], ["a3", "Straal cirkel 3", 0, 1, .01, .25], ["zn", "Frequentie Z", 0, 24, 1, 5], ["za", "Hoogte Z", 0, 1, .01, .3]]},
+ rose: {name: "Rozet", icon: "🌹", morph: "zh", desc: "De roos van Grandi: r = cos(k·θ) met k = n/d. Met een Z-golf erbij wordt de bloem een 3D-lantaarn.",
+  params: [["n", "Teller n", 1, 12, 1, 5], ["dd", "Noemer d", 1, 12, 1, 8], ["zm", "Z-golven", 0, 16, 1, 3], ["zh", "Z-hoogte", 0, 1, .01, .35]]},
+ lorenz: {name: "Lorenz-vlinder", icon: "🦋", morph: "rho", desc: "Geen spirograaf maar chaos: de Lorenz-attractor (1963). Nooit precies herhaald, toch altijd dezelfde vlindervorm.",
+  params: [["sigma", "σ (sigma)", 1, 30, .1, 10], ["rho", "ρ (rho)", 5, 60, .1, 28], ["beta", "β (beta)", .5, 6, .01, 2.667], ["len", "Lengte", 2000, 30000, 100, 14000]]}
+};
+const ZMODES = [["plat", "Plat"], ["golf", "Golf"], ["koepel", "Koepel"], ["helix", "Wenteltrap"], ["rimpel", "Rimpel"], ["kegel", "Kegel"], ["bol", "Om een bol"], ["wervel", "Wervel"]];
+const CMODES = [["verloop", "Verloop"], ["lus", "Per ronde"], ["hoek", "Hoek"], ["snelheid", "Snelheid"], ["hoogte", "Hoogte"], ["diepte", "Diepte"], ["effen", "Effen"]];
+const STYLES = [["neon", "✨ Neon"], ["lijn", "✏️ Strak"], ["buis", "🧪 3D-buis"], ["punten", "⚬ Parels"], ["inkt", "🖋️ Inkt"], ["draad", "🕸️ Draadkunst"]];
+const BGS = [["nacht", "Nacht"], ["zwart", "Zwart"], ["blauwdruk", "Blauwdruk"], ["papier", "Papier"], ["messing", "Messing"], ["aurora", "Nevel"]];
+const KIT = [24, 30, 32, 36, 40, 42, 45, 48, 50, 52, 56, 60, 63, 64, 72, 75, 80, 84];
+
+/* ===================== STATE ===================== */
+function newLayer(type = "hypo", over = {}) {
+ const p = {}; TYPES[type].params.forEach(([k, , , , , def]) => p[k] = def);
+ return Object.assign({type, p, zMode: "plat", depth: .5, zk: 5, palette: "Neon", cmode: "verloop", color: "#00e0ff", width: 1, opacity: 1, scale: 1, rot: 0, visible: true}, over, {p: Object.assign(p, over.p || {})});
+}
+const S = {
+ layers: [newLayer("hypo", {zMode: "golf", depth: .35})],
+ active: 0,
+ view: {style: "neon", bg: "nacht", persp: .55, autoRot: .12, depthShade: true, width: 1.6, sym: 1, mirror: false, exposure: false, anaglyph: false, gears: true, head: true, quality: 1, glow: 1},
+ anim: {mode: "opbouwen", speed: 1, tail: .18, morph: "uit", morphAmt: .35, morphSpeed: .25, spin: 0, sound: false},
+ cam: {yaw: .4, pitch: .75, zoom: 1}
+};
+let prog = 0, playing = true, holdT = 0, time = 0, spinT = 0, fit = 1;
+
+/* ===================== GENERATION ===================== */
+function generate(L, ov) {
+ const p = ov ? Object.assign({}, L.p, ov.p || {}) : L.p, Q = S.view.quality;
+ const depth = ov && ov.depth != null ? ov.depth : L.depth;
+ let N, T, X = 0, Y = 0, Z = 0, f, info = "", laps = 6, gear = null, t0 = 0;
+ switch (L.type) {
+  case "hypo": case "epi": {
+   const R = Math.round(p.R), r = Math.round(p.r), g = gcd(R, r), hy = L.type === "hypo"; laps = r / g;
+   const k = hy ? (R - r) / r : (R + r) / r, A = hy ? R - r : R + r, dr = p.d * r;
+   const nf = hy ? Math.max(R, Math.abs(A) + dr) : Math.max(A + dr, R + 2 * r);
+   T = TAU * laps; N = Math.round(laps * (200 + Math.abs(k) * 80) * Q);
+   f = hy ? t => { X = (A * Math.cos(t) + dr * Math.cos(k * t)) / nf; Y = (A * Math.sin(t) - dr * Math.sin(k * t)) / nf; Z = 0; }
+          : t => { X = (A * Math.cos(t) - dr * Math.cos(k * t)) / nf; Y = (A * Math.sin(t) - dr * Math.sin(k * t)) / nf; Z = 0; };
+   info = `${R / g} lussen · ${laps} ${laps === 1 ? "ronde" : "rondes"}`; gear = {R, r, k, A, dr, hy, nf};
+   break; }
+  case "sphere": {
+   const g = gcd(p.p, p.q), q = p.q / g, pp = p.p / g, k = pp / q; laps = q;
+   T = TAU * q; N = Math.round(q * (220 + pp * 50) * Q);
+   f = t => { const s = Math.sin(k * t), lat = p.amp * Math.PI / 2 * s, lon = t + p.tw * Math.sin(2 * k * t); X = Math.cos(lat) * Math.cos(lon); Y = Math.cos(lat) * Math.sin(lon); Z = Math.sin(lat); };
+   info = `${pp} golven · ${q} rondes`; break; }
+  case "torus": {
+   const P = p.p, q = p.q, rr = p.ratio, g = gcd(P, q); laps = q;
+   T = TAU; N = Math.round((P + q) * 160 * Q);
+   f = t => { const c = 1 + rr * Math.cos(q * t); X = c * Math.cos(P * t) / (1 + rr); Y = c * Math.sin(P * t) / (1 + rr); Z = rr * Math.sin(q * t) / (1 + rr); };
+   info = g === 1 ? `(${P},${q})-knoop` : `${g} verstrengelde lussen`; break; }
+  case "liss": {
+   T = TAU; N = Math.round((p.a + p.b + p.c) * 160 * Q); laps = Math.max(p.a, p.b);
+   f = t => { X = Math.sin(p.a * t + p.ph); Y = Math.sin(p.b * t); Z = Math.sin(p.c * t + p.ph * .5) * .8; };
+   info = `verhouding ${p.a} : ${p.b} : ${p.c}`; break; }
+  case "harmo": {
+   T = TAU * 34; N = Math.round(16000 * Q); laps = 34;
+   f = t => { const e = Math.exp(-p.damp * t); X = (Math.sin(p.f1 * t + p.ph) + Math.sin(p.f2 * t)) * .5 * e; Y = (Math.sin(p.f2 * t + p.ph * .7) + Math.sin(p.f3 * t + 1)) * .5 * e; Z = Math.sin(p.f3 * t * .5 + p.ph) * .45 * e; };
+   info = `demping ${fmt(p.damp, 4)}`; break; }
+  case "fourier": {
+   const nf = 1 + p.a2 + p.a3; laps = Math.max(1, Math.abs(p.n2 - 1));
+   T = TAU; N = Math.round((2 + Math.abs(p.n2) + Math.abs(p.n3) + p.zn) * 150 * Q);
+   f = t => { X = (Math.cos(t) + p.a2 * Math.cos(p.n2 * t) + p.a3 * Math.cos(p.n3 * t)) / nf; Y = (Math.sin(t) + p.a2 * Math.sin(p.n2 * t) + p.a3 * Math.sin(p.n3 * t)) / nf; Z = p.za * Math.sin(p.zn * t) * .7; };
+   const sy = gcd(p.n2 - 1, p.n3 - 1); info = `${sy}-voudige symmetrie`; break; }
+  case "rose": {
+   const g = gcd(p.n, p.dd), n = p.n / g, d = p.dd / g, k = n / d; laps = d;
+   T = TAU * d; N = Math.round(d * (240 + n * 60) * Q);
+   f = t => { const r = Math.cos(k * t); X = r * Math.cos(t); Y = r * Math.sin(t); Z = p.zh * Math.sin(p.zm * t / d); };
+   info = `k = ${n}/${d}`; break; }
+  case "lorenz": {
+   N = Math.round(p.len); T = 1; laps = 12; info = "chaotisch – herhaalt nooit";
+   break; }
+ }
+ N = clamp(N || 1000, 400, 60000);
+ const xs = new Float32Array(N), ys = new Float32Array(N), zs = new Float32Array(N);
+ if (L.type === "lorenz") {
+  let x = .1, y = 0, z = 0; const dt = .005;
+  for (let i = -300; i < N; i++) {
+   for (let s = 0; s < 2; s++) { const dx = p.sigma * (y - x), dy = x * (p.rho - z) - y, dz = x * y - p.beta * z; x += dx * dt; y += dy * dt; z += dz * dt; }
+   if (i >= 0) { xs[i] = x; ys[i] = y; zs[i] = z - (p.rho - 1); }
+  }
+  let m = 0; for (let i = 0; i < N; i++) m = Math.max(m, Math.hypot(xs[i], ys[i], zs[i]));
+  for (let i = 0; i < N; i++) { const a = xs[i] / m, b = zs[i] / m, c = ys[i] / m; xs[i] = a; ys[i] = b; zs[i] = c; }
+ } else {
+  for (let i = 0; i < N; i++) { f(t0 + T * i / (N - 1)); xs[i] = X; ys[i] = Y; zs[i] = Z; }
+ }
+ // 3D deformation
+ const zm = L.zMode, dp = depth, zk = L.zk;
+ if (zm !== "plat") for (let i = 0; i < N; i++) {
+  const x = xs[i], y = ys[i], rho = Math.hypot(x, y), phi = Math.atan2(y, x), u = i / (N - 1);
+  switch (zm) {
+   case "golf": zs[i] += dp * .55 * Math.sin(zk * phi) * rho; break;
+   case "koepel": zs[i] += dp * .9 * (1 - rho * rho) - dp * .3; break;
+   case "helix": zs[i] += dp * 1.3 * (u - .5); break;
+   case "rimpel": zs[i] += dp * .35 * Math.cos(rho * zk * Math.PI); break;
+   case "kegel": zs[i] += dp * (.5 - rho) * 1.1; break;
+   case "bol": { const pol = rho * Math.PI * (.25 + dp * .55), s = Math.sin(pol); xs[i] = s * Math.cos(phi); ys[i] = s * Math.sin(phi); zs[i] += Math.cos(pol) - .3; break; }
+   case "wervel": { const a = phi + dp * 2.4 * rho; xs[i] = rho * Math.cos(a); ys[i] = rho * Math.sin(a); zs[i] += dp * .4 * Math.sin(zk * a) * rho; break; }
+  }
+ }
+ // speed + bounds
+ const spd = new Float32Array(N); let tot = 0, maxR = 0;
+ for (let i = 1; i < N; i++) { const s = Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1], zs[i] - zs[i - 1]); spd[i] = s; tot += s; }
+ spd[0] = spd[1] || 0; const mean = tot / N || 1;
+ for (let i = 0; i < N; i++) { spd[i] = Math.min(1, spd[i] / (mean * 2.2)); maxR = Math.max(maxR, Math.hypot(xs[i], ys[i], zs[i])); }
+ L._g = {xs, ys, zs, spd, N, T, laps, info, gear, maxR: maxR || 1, length: tot};
+ colorize(L);
+}
+function colorize(L) {
+ const g = L._g; if (!g) return; const N = g.N, cols = new Float32Array(N * 3), c = [0, 0, 0], solid = hexRGB(L.color);
+ for (let i = 0; i < N; i++) {
+  const u = i / (N - 1);
+  switch (L.cmode) {
+   case "lus": samplePal(L.palette, u * g.laps, true, c); break;
+   case "hoek": samplePal(L.palette, Math.atan2(g.ys[i], g.xs[i]) / TAU + .5, true, c); break;
+   case "snelheid": samplePal(L.palette, g.spd[i], false, c); break;
+   case "hoogte": samplePal(L.palette, (g.zs[i] / g.maxR + 1) / 2, false, c); break;
+   case "effen": c[0] = solid[0]; c[1] = solid[1]; c[2] = solid[2]; break;
+   default: samplePal(L.palette, u, false, c);
+  }
+  cols[i * 3] = c[0]; cols[i * 3 + 1] = c[1]; cols[i * 3 + 2] = c[2];
+ }
+ g.cols = cols;
+}
+function prepAll(st = S) { st.layers.forEach(L => generate(L)); }
+
+/* ===================== RENDERING ===================== */
+const BGDEF = {
+ nacht: {dark: true, flat: "#05060f", draw(c, W, H) { const g = c.createRadialGradient(W * .55, H * .45, 0, W * .5, H * .5, Math.max(W, H) * .75); g.addColorStop(0, "#141a3a"); g.addColorStop(1, "#03040a"); c.fillStyle = g; c.fillRect(0, 0, W, H); }},
+ zwart: {dark: true, flat: "#000", draw(c, W, H) { c.fillStyle = "#000"; c.fillRect(0, 0, W, H); }},
+ blauwdruk: {dark: true, flat: "#0b3d91", draw(c, W, H) { const g = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .7); g.addColorStop(0, "#1556b8"); g.addColorStop(1, "#08306f"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const s = Math.max(20, Math.min(W, H) / 30); c.strokeStyle = "rgba(255,255,255,.07)"; c.lineWidth = 1; c.beginPath(); for (let x = (W / 2) % s; x < W; x += s) { c.moveTo(x, 0); c.lineTo(x, H); } for (let y = (H / 2) % s; y < H; y += s) { c.moveTo(0, y); c.lineTo(W, y); } c.stroke();
+  c.strokeStyle = "rgba(255,255,255,.14)"; c.beginPath(); c.moveTo(W / 2, 0); c.lineTo(W / 2, H); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke(); }},
+ papier: {dark: false, flat: "#f3ede0", draw(c, W, H) { const g = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .75); g.addColorStop(0, "#fbf7ee"); g.addColorStop(1, "#e4dac4"); c.fillStyle = g; c.fillRect(0, 0, W, H); }},
+ messing: {dark: true, flat: "#1a0f07", draw(c, W, H) { const g = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .7); g.addColorStop(0, "#3d2814"); g.addColorStop(.6, "#1d1209"); g.addColorStop(1, "#090502"); c.fillStyle = g; c.fillRect(0, 0, W, H); }},
+ aurora: {dark: true, flat: "#060716", draw(c, W, H) { c.fillStyle = "#05060f"; c.fillRect(0, 0, W, H);
+  [[.2, .3, "rgba(0,255,170,.16)"], [.8, .25, "rgba(124,92,255,.22)"], [.6, .85, "rgba(255,60,172,.14)"]].forEach(([x, y, col]) => { const g = c.createRadialGradient(W * x, H * y, 0, W * x, H * y, Math.max(W, H) * .5); g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); }); }}
+};
+
+function makeProjector(W, H, st, cam, eye, fitR) {
+ const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), ce = Math.cos(eye), se = Math.sin(eye);
+ const D = 1.7 + (1 - st.view.persp) * 14, K = Math.min(W, H) * .42 * cam.zoom / fitR, cx = W / 2, cyy = H / 2;
+ const out = {x: 0, y: 0, z: 0, s: 1};
+ return (x, y, z) => {
+  const x1 = x * cy - y * sy, y1 = x * sy + y * cy;
+  const y2 = y1 * cp - z * sp, z2 = y1 * sp + z * cp;
+  const x3 = x1 * ce + z2 * se, z3 = -x1 * se + z2 * ce;
+  const s = D / (D - z3 / fitR);
+  out.x = cx + x3 * s * K; out.y = cyy - y2 * s * K; out.z = z3 / fitR; out.s = s; return out;
+ };
+}
+
+function visRanges(N, pr, mode, tail) {
+ if (mode === "direct" || pr >= 1 && mode !== "komeet") return [[0, N, 0]];
+ const head = Math.floor(pr * (N - 1));
+ if (mode !== "komeet") return [[0, Math.max(2, head + 1), 0]];
+ const len = Math.max(8, Math.floor(tail * N)), s = head - len;
+ if (s >= 0) return [[s, head + 1, 0, len]];
+ return [[N + s, N, 0, len, 0], [0, head + 1, -s, len, 0]];
+}
+
+const PB = {x: new Float32Array(0), y: new Float32Array(0), z: new Float32Array(0), s: new Float32Array(0)};
+function ensurePB(n) { if (PB.x.length < n) { PB.x = new Float32Array(n); PB.y = new Float32Array(n); PB.z = new Float32Array(n); PB.s = new Float32Array(n); } }
+
+function renderScene(ctx, W, H, st, cam, o = {}) {
+ const V = st.view, bg = BGDEF[V.bg] || BGDEF.nacht, pr = o.prog != null ? o.prog : 1, mode = o.mode || "direct";
+ const fitR = o.fit || 1, proj = makeProjector(W, H, st, cam, o.eye || 0, fitR), unit = Math.min(W, H) / 900;
+ const dark = bg.dark, style = V.style, ov = o.override;
+ const add = dark && (style === "neon" || style === "punten" || style === "draad" || ov);
+ ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+ ctx.globalCompositeOperation = add ? "lighter" : (!dark && (style === "inkt" || ov)) ? "multiply" : "source-over";
+ const tube = style === "buis" && !ov ? [] : null, c = [0, 0, 0];
+ const copies = Math.max(1, V.sym | 0), mirrors = V.mirror ? 2 : 1;
+ st.layers.forEach((L, li) => {
+  if (!L.visible || !L._g) return;
+  const g = L._g, N = g.N, ranges = visRanges(N, pr, mode, st.anim.tail);
+  const spin = (o.spin || 0) * (li % 2 ? -1 : 1) * (1 + li * .35);
+  const baseW = V.width * L.width * unit * (style === "buis" ? 3.2 : style === "draad" ? .5 : 1);
+  const nVis = st.layers.filter(q => q.visible).length || 1, chunkTarget = Math.max(200, 1700 / Math.sqrt(copies * mirrors * nVis));
+  for (let cpi = 0; cpi < copies; cpi++) for (let mi = 0; mi < mirrors; mi++) {
+   const ang = (L.rot * Math.PI / 180) + cpi * TAU / copies + spin, ca = Math.cos(ang), sa = Math.sin(ang), sc = L.scale, my = mi ? -1 : 1;
+   for (const [i0, i1, off, tlen] of ranges) {
+    const cnt = i1 - i0; if (cnt < 2) continue;
+    ensurePB(cnt);
+    const X = tube ? new Float32Array(cnt) : PB.x, Y = tube ? new Float32Array(cnt) : PB.y, Zb = tube ? new Float32Array(cnt) : PB.z, Sb = tube ? new Float32Array(cnt) : PB.s;
+    for (let i = 0; i < cnt; i++) {
+     const k = i0 + i, x = g.xs[k] * sc, y = g.ys[k] * sc * my, z = g.zs[k] * sc;
+     const q = proj(x * ca - y * sa, x * sa + y * ca, z); X[i] = q.x; Y[i] = q.y; Zb[i] = q.z; Sb[i] = q.s;
+    }
+    if (style === "draad" && !ov) { // string art: chords between point i and i+N/3
+     const step = Math.max(1, Math.floor(cnt / (650 / Math.sqrt(copies * mirrors * nVis)))), jump = Math.floor(cnt * .31);
+     ctx.lineWidth = Math.max(.4, baseW);
+     for (let i = 0; i + jump < cnt; i += step) {
+      const j = i + jump, m = i0 + i; shadeCol(L, g, m, Zb[i], V, c);
+      ctx.strokeStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${.16 * L.opacity})`;
+      ctx.beginPath(); ctx.moveTo(X[i], Y[i]); ctx.lineTo(X[j], Y[j]); ctx.stroke();
+     }
+    }
+    if (style === "punten" && !ov) {
+     const step = Math.max(1, Math.floor(cnt / (2200 / Math.sqrt(copies * mirrors * nVis))));
+     for (let i = 0; i < cnt; i += step) {
+      const m = i0 + i; shadeCol(L, g, m, Zb[i], V, c);
+      const fade = tlen ? clamp((i + off) / tlen, 0, 1) : 1, r = Math.max(.6, baseW * 1.4 * Sb[i] * (.5 + g.spd[m] * .8));
+      ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${.85 * L.opacity * fade})`;
+      ctx.beginPath(); ctx.arc(X[i], Y[i], r, 0, TAU); ctx.fill();
+      if (dark && r > 1.2) { ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${.08 * fade * V.glow})`; ctx.beginPath(); ctx.arc(X[i], Y[i], r * 3.5, 0, TAU); ctx.fill(); }
+     }
+     continue;
+    }
+    if (style === "draad" && !ov) continue;
+    const cs = Math.max(tube ? 3 : 1, Math.ceil(cnt / chunkTarget));
+    if (style === "neon" && dark && !ov && V.glow > 0) {
+     const cg = cs * 4; ctx.lineCap = "round";
+     for (let a = 0; a < cnt - 1; a += cg) {
+      const b = Math.min(a + cg, cnt - 1), mid = (a + b) >> 1, fade = tlen ? clamp((mid + off) / tlen, 0, 1) : 1;
+      shadeCol(L, g, i0 + mid, Zb[mid], V, c);
+      ctx.beginPath(); ctx.moveTo(X[a], Y[a]); for (let i = a + 1; i <= b; i++) ctx.lineTo(X[i], Y[i]);
+      ctx.strokeStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${.1 * fade * L.opacity * V.glow})`; ctx.lineWidth = Math.max(.35, baseW * Sb[mid]) * 5; ctx.stroke();
+     }
+    }
+    for (let a = 0; a < cnt - 1; a += cs) {
+     const b = Math.min(a + cs, cnt - 1), mid = (a + b) >> 1, m = i0 + mid;
+     const fade = tlen ? clamp((mid + off) / tlen, 0, 1) : 1;
+     if (ov) { const sh = V.depthShade ? .5 + .5 * (Zb[mid] + 1) / 2 : 1; c[0] = ov[0] * sh; c[1] = ov[1] * sh; c[2] = ov[2] * sh; }
+     else shadeCol(L, g, m, Zb[mid], V, c);
+     const w = Math.max(.35, baseW * Sb[mid]);
+     if (tube) { tube.push({X, Y, a, b, z: Zb[mid], w, r: c[0], g: c[1], bl: c[2], f: fade * L.opacity}); continue; }
+     ctx.beginPath(); ctx.moveTo(X[a], Y[a]); for (let i = a + 1; i <= b; i++) ctx.lineTo(X[i], Y[i]);
+     ctx.lineCap = (add || fade < 1 || L.opacity < 1 || style === "inkt") ? "butt" : "round";
+     const col = `${c[0] | 0},${c[1] | 0},${c[2] | 0}`;
+     if (style === "neon" && dark && !ov) {
+      ctx.strokeStyle = `rgba(${col},${.9 * fade * L.opacity})`; ctx.lineWidth = w; ctx.stroke();
+     } else if (style === "inkt" || (!dark && style === "neon")) {
+      ctx.strokeStyle = `rgba(${col},${.78 * fade * L.opacity})`; ctx.lineWidth = w * 1.1; ctx.stroke();
+     } else { ctx.strokeStyle = `rgba(${col},${(ov ? .9 : 1) * fade * L.opacity})`; ctx.lineWidth = w; ctx.stroke(); }
+    }
+   }
+  }
+ });
+ if (tube && tube.length) {
+  tube.sort((p, q) => p.z - q.z);
+  for (const t of tube) {
+   ctx.beginPath(); ctx.moveTo(t.X[t.a], t.Y[t.a]); for (let i = t.a + 1; i <= t.b; i++) ctx.lineTo(t.X[i], t.Y[i]);
+   ctx.lineCap = "butt"; ctx.strokeStyle = `rgba(${t.r * .25 | 0},${t.g * .25 | 0},${t.bl * .25 | 0},${t.f})`; ctx.lineWidth = t.w * 1.35; ctx.stroke();
+   ctx.lineCap = "round"; ctx.strokeStyle = `rgba(${t.r | 0},${t.g | 0},${t.bl | 0},${t.f})`; ctx.lineWidth = t.w; ctx.stroke();
+   ctx.lineCap = "butt"; ctx.strokeStyle = `rgba(255,255,255,${.38 * t.f})`; ctx.lineWidth = t.w * .28;
+   ctx.save(); ctx.translate(-t.w * .18, -t.w * .18); ctx.stroke(); ctx.restore();
+  }
+ }
+ ctx.restore();
+ return proj;
+}
+function shadeCol(L, g, m, z, V, c) {
+ if (L.cmode === "diepte") samplePal(L.palette, (z + 1) / 2, false, c);
+ else { c[0] = g.cols[m * 3]; c[1] = g.cols[m * 3 + 1]; c[2] = g.cols[m * 3 + 2]; }
+ if (V.depthShade) { const sh = .38 + .62 * clamp((z + 1) / 2, 0, 1); c[0] *= sh; c[1] *= sh; c[2] *= sh; }
+}
+
+/* gears + pen head */
+function drawGears(ctx, W, H, proj, L, pr, spin, fitR, dark) {
+ const g = L._g, G = g && g.gear; if (!G) return;
+ const idx = Math.min(g.N - 1, Math.floor(pr * (g.N - 1))), t = g.T * idx / (g.N - 1);
+ const ang = L.rot * Math.PI / 180 + spin, ca = Math.cos(ang), sa = Math.sin(ang), sc = L.scale / G.nf;
+ const P = (x, y) => { const xx = x * sc, yy = y * sc; return proj(xx * ca - yy * sa, xx * sa + yy * ca, 0); };
+ const path = (pts) => { ctx.beginPath(); pts.forEach(([x, y], i) => { const q = P(x, y); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.closePath(); };
+ const teeth = (cx, cy, rad, n, rot, inward) => { const pts = [], h = 1.6; for (let i = 0; i < n; i++) { const a0 = rot + i * TAU / n; [[0, 0], [.18, 1], [.5, 1], [.68, 0]].forEach(([fr, up]) => { const a = a0 + fr * TAU / n, rr = rad + (inward ? -h : h) * up; pts.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]); }); } return pts; };
+ const brass = dark ? "rgba(224,180,90," : "rgba(120,84,30,";
+ ctx.save();
+ // ring
+ const ringOuter = G.hy ? G.R + 7 : G.R - 0, ringPts = teeth(0, 0, G.R, G.R, 0, G.hy);
+ ctx.beginPath(); for (let i = 0; i <= 120; i++) { const a = i / 120 * TAU, q = P((G.hy ? G.R + 8 : G.R * .55) * Math.cos(a), (G.hy ? G.R + 8 : G.R * .55) * Math.sin(a)); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
+ ctx.closePath(); ringPts.slice().reverse().forEach(([x, y], i) => { const q = P(x, y); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.closePath();
+ ctx.fillStyle = brass + ".10)"; ctx.fill("evenodd");
+ path(ringPts); ctx.strokeStyle = brass + ".55)"; ctx.lineWidth = 1.1; ctx.stroke();
+ // wheel
+ const wc = [G.A * Math.cos(t), G.A * Math.sin(t)], wrot = G.hy ? -G.k * t + t : G.k * t;
+ const wp = teeth(wc[0], wc[1], G.r, G.r, G.hy ? -(G.R - G.r) / G.r * t : (G.R + G.r) / G.r * t, false);
+ path(wp); ctx.fillStyle = brass + ".16)"; ctx.fill(); ctx.strokeStyle = brass + ".8)"; ctx.lineWidth = 1.2; ctx.stroke();
+ // spoke with pen holes
+ const pen = G.hy ? [wc[0] + G.dr * Math.cos(G.k * t), wc[1] - G.dr * Math.sin(G.k * t)] : [wc[0] - G.dr * Math.cos(G.k * t), wc[1] - G.dr * Math.sin(G.k * t)];
+ const dirx = pen[0] - wc[0], diry = pen[1] - wc[1], dl = Math.hypot(dirx, diry) || 1;
+ for (let h = 1; h <= 6; h++) { const fr = h / 7 * Math.min(G.r * .92, Math.max(G.dr, G.r * .9)); const q = P(wc[0] + dirx / dl * fr, wc[1] + diry / dl * fr); ctx.beginPath(); ctx.arc(q.x, q.y, 2.2, 0, TAU); ctx.strokeStyle = brass + ".55)"; ctx.lineWidth = 1; ctx.stroke(); }
+ const qc = P(wc[0], wc[1]), cxp = qc.x, cyp = qc.y, qp = P(pen[0], pen[1]);
+ ctx.beginPath(); ctx.moveTo(cxp, cyp); ctx.lineTo(qp.x, qp.y); ctx.strokeStyle = brass + ".7)"; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+ ctx.beginPath(); ctx.arc(cxp, cyp, 3.5, 0, TAU); ctx.fillStyle = brass + ".9)"; ctx.fill();
+ ctx.restore();
+ void wrot; void ringOuter;
+}
+function drawHead(ctx, proj, L, pr, spin) {
+ const g = L._g; if (!g) return; const i = Math.min(g.N - 1, Math.floor(pr * (g.N - 1)));
+ const ang = L.rot * Math.PI / 180 + spin, ca = Math.cos(ang), sa = Math.sin(ang), x = g.xs[i] * L.scale, y = g.ys[i] * L.scale;
+ const q = proj(x * ca - y * sa, x * sa + y * ca, g.zs[i] * L.scale), col = `${g.cols[i * 3] | 0},${g.cols[i * 3 + 1] | 0},${g.cols[i * 3 + 2] | 0}`;
+ const gr = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, 18); gr.addColorStop(0, `rgba(255,255,255,.95)`); gr.addColorStop(.25, `rgba(${col},.8)`); gr.addColorStop(1, `rgba(${col},0)`);
+ ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(q.x, q.y, 18, 0, TAU); ctx.fill(); ctx.restore();
+ return q;
+}
+
+/* ===================== MAIN CANVAS ===================== */
+const cv = $("#cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
+window.addEventListener("resize", resize);
+
+function targetFit() { let m = .2; S.layers.forEach(L => { if (L.visible && L._g) m = Math.max(m, L._g.maxR * L.scale); }); return m; }
+
+let last = 0, dirtyGen = true, dirtyCol = false;
+function frame(ts) {
+ const dt = Math.min(.1, (ts - (last || ts)) / 1000); last = ts; time += dt;
+ const A = S.anim;
+ if (dirtyGen) { prepAll(); dirtyGen = false; dirtyCol = false; }
+ else if (dirtyCol) { S.layers.forEach(colorize); dirtyCol = false; }
+ // animation
+ if (playing) {
+  if (A.mode === "direct") prog = 1;
+  else if (A.mode === "komeet") prog = (prog + dt * .06 * A.speed) % 1;
+  else if (prog < 1) prog = Math.min(1, prog + dt * .07 * A.speed);
+  else if (A.mode === "lus") { holdT += dt; if (holdT > 2.2) { prog = 0; holdT = 0; } }
+ }
+ if (A.morph !== "uit") {
+  S.layers.forEach((L, i) => {
+   const T = TYPES[L.type], key = T.morph, def = T.params.find(q => q[0] === key), w = Math.sin(time * A.morphSpeed * TAU * .5 + i * 1.3);
+   const ov = {p: {}};
+   if (A.morph === "adem" || A.morph === "alles") ov.p[key] = clamp(L.p[key] + w * (def[3] - def[2]) * A.morphAmt * .35, def[2], def[3]);
+   if ((A.morph === "diepte" || A.morph === "alles") && L.zMode !== "plat") ov.depth = L.depth * (.15 + .85 * Math.abs(Math.sin(time * A.morphSpeed * TAU * .35 + i)));
+   generate(L, ov);
+  });
+ }
+ spinT += dt * A.spin;
+ if (!drag.on) S.cam.yaw += S.view.autoRot * dt;
+ fit += (targetFit() - fit) * Math.min(1, dt * 4);
+ draw();
+ sonify();
+ updateHUD();
+ requestAnimationFrame(frame);
+}
+
+function draw() {
+ ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+ const V = S.view, bg = BGDEF[V.bg] || BGDEF.nacht;
+ if (V.exposure) { ctx.globalAlpha = .07; ctx.fillStyle = bg.flat; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+ else bg.draw(ctx, W, H);
+ const o = {prog, mode: S.anim.mode, fit, spin: spinT};
+ let proj;
+ if (V.anaglyph) {
+  renderScene(ctx, W, H, S, S.cam, Object.assign({}, o, {eye: -.035, override: [255, 30, 30]}));
+  proj = renderScene(ctx, W, H, S, S.cam, Object.assign({}, o, {eye: .035, override: [0, 230, 255]}));
+ } else proj = renderScene(ctx, W, H, S, S.cam, o);
+ const AL = S.layers[S.active];
+ const pr = S.anim.mode === "direct" ? 1 : prog, drawing = S.anim.mode !== "direct" && (prog < 1 || S.anim.mode === "komeet");
+ if (V.gears && AL && AL.visible && TYPES[AL.type].gears && !V.anaglyph && AL.zMode !== "bol" && AL.zMode !== "wervel") drawGears(ctx, W, H, proj, AL, pr, spinT * (S.active % 2 ? -1 : 1) * (1 + S.active * .35), fit, bg.dark);
+ if (V.head && drawing) S.layers.forEach((L, i) => { if (L.visible) { const q = drawHead(ctx, proj, L, pr, spinT * (i % 2 ? -1 : 1) * (1 + i * .35)); if (i === S.active) headPos = q && {x: q.x, y: q.y}; } });
+}
+let headPos = null;
+
+/* ===================== SOUND ===================== */
+let AC = null, lastNote = -1, lastNoteT = 0, master = null;
+const PENTA = [0, 2, 4, 7, 9];
+function ensureAudio() {
+ if (AC) return; AC = new (window.AudioContext || window.webkitAudioContext)();
+ master = AC.createGain(); master.gain.value = .5;
+ const dl = AC.createDelay(), fb = AC.createGain(), wet = AC.createGain(); dl.delayTime.value = .28; fb.gain.value = .35; wet.gain.value = .35;
+ master.connect(AC.destination); master.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(AC.destination);
+}
+function pluck(freq) {
+ const t = AC.currentTime, o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain();
+ o.type = "triangle"; o2.type = "sine"; o.frequency.value = freq; o2.frequency.value = freq * 2.005;
+ g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .9);
+ o.connect(g); o2.connect(g); g.connect(master); o.start(t); o2.start(t); o.stop(t + .95); o2.stop(t + .95);
+}
+function sonify() {
+ if (!S.anim.sound || !AC || !playing) return;
+ const drawing = S.anim.mode !== "direct" && (prog < 1 || S.anim.mode === "komeet"); if (!drawing) return;
+ const L = S.layers[S.active]; if (!L || !L._g) return; const g = L._g, i = Math.min(g.N - 1, Math.floor(prog * (g.N - 1)));
+ const rho = Math.hypot(g.xs[i], g.ys[i], g.zs[i]) / g.maxR, idx = Math.round(rho * 11);
+ if (idx !== lastNote && time - lastNoteT > .07) { lastNote = idx; lastNoteT = time; pluck(196 * Math.pow(2, PENTA[idx % 5] / 12 + Math.floor(idx / 5))); }
+}
+
+/* ===================== INTERACTION ===================== */
+const drag = {on: false, x: 0, y: 0, pts: new Map(), pinch: 0};
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); drag.pts.set(e.pointerId, [e.clientX, e.clientY]); drag.on = true; drag.x = e.clientX; drag.y = e.clientY; cv.classList.add("drag"); closeMenus(); });
+cv.addEventListener("pointermove", e => {
+ if (!drag.pts.has(e.pointerId)) return;
+ const [px, py] = drag.pts.get(e.pointerId); drag.pts.set(e.pointerId, [e.clientX, e.clientY]);
+ if (drag.pts.size === 2) { const [a, b] = [...drag.pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (drag.pinch) S.cam.zoom = clamp(S.cam.zoom * d / drag.pinch, .25, 8); drag.pinch = d; return; }
+ S.cam.yaw -= (e.clientX - px) * .006; S.cam.pitch = clamp(S.cam.pitch + (e.clientY - py) * .006, -1.55, 1.55);
+});
+const endDrag = e => { drag.pts.delete(e.pointerId); if (drag.pts.size < 2) drag.pinch = 0; if (!drag.pts.size) { drag.on = false; cv.classList.remove("drag"); } };
+cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
+cv.addEventListener("wheel", e => { e.preventDefault(); S.cam.zoom = clamp(S.cam.zoom * Math.exp(-e.deltaY * .0012), .25, 8); }, {passive: false});
+cv.addEventListener("dblclick", () => { S.cam.zoom = 1; S.cam.pitch = .75; toast("Weergave hersteld"); });
+
+/* ===================== UI ===================== */
+let tab = "vorm";
+const AL = () => S.layers[S.active];
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function sec(parent, title, extra = "") { const s = el("div", "sec"); s.append(el("h4", "", `<span>${title}</span>${extra}`)); parent.append(s); return s; }
+function slider(parent, label, val, min, max, step, on, f = v => fmt(v, step < 1 ? (step < .01 ? 4 : 2) : 0)) {
+ const w = el("div", "ctl"); w.innerHTML = `<label><span>${label}</span><output>${f(val)}</output></label><input type="range" min="${min}" max="${max}" step="${step}" value="${val}">`;
+ const inp = w.querySelector("input"), out = w.querySelector("output");
+ inp.addEventListener("input", () => { const v = +inp.value; out.textContent = f(v); on(v); }); parent.append(w); return inp;
+}
+function chips(parent, opts, cur, on) { const w = el("div", "chips"); opts.forEach(([v, t]) => { const b = el("button", "chip" + (v === cur ? " act" : ""), t); b.type = "button"; b.addEventListener("click", () => { w.querySelectorAll(".chip").forEach(x => x.classList.toggle("act", x === b)); on(v); }); w.append(b); }); parent.append(w); return w; }
+function toggle(parent, label, cur, on, sub = "") { const w = el("div", "toggle" + (cur ? " on" : ""), `<span>${label}${sub ? `<small>${sub}</small>` : ""}</span><span class="sw"></span>`); w.addEventListener("click", () => { const v = !w.classList.contains("on"); w.classList.toggle("on", v); on(v); }); parent.append(w); return w; }
+
+function renderLayers() {
+ const box = $("#layers"); box.innerHTML = "";
+ S.layers.forEach((L, i) => {
+  const c = el("div", "lchip" + (i === S.active ? " act" : "") + (L.visible ? "" : " off"), `<i style="background:linear-gradient(90deg,${PALETTES[L.palette].slice(0, 3).join(",")})"></i>${TYPES[L.type].icon} Laag ${i + 1}<button class="eye" type="button" title="Zichtbaar">${L.visible ? "👁" : "◌"}</button>`);
+  c.addEventListener("click", e => { if (e.target.classList.contains("eye")) { L.visible = !L.visible; } else S.active = i; renderLayers(); renderPanel(); });
+  box.append(c);
+ });
+ if (S.layers.length < 6) { const a = el("button", "ladd", "+ Laag"); a.type = "button"; a.title = "Nieuwe laag (variatie op de huidige)"; a.addEventListener("click", addLayer); box.append(a); }
+}
+function addLayer() {
+ const base = clone(AL()), pals = Object.keys(PALETTES);
+ base.palette = pals[(pals.indexOf(base.palette) + 1 + rint(0, 3)) % pals.length];
+ if (base.type === "hypo" || base.type === "epi") { base.p.r = pick(KIT.filter(k => k < base.p.R - 4)) || base.p.r; base.p.d = +rnd(.4, 1.1).toFixed(2); }
+ else { const T = TYPES[base.type]; const prm = T.params[0]; base.p[prm[0]] = clamp(base.p[prm[0]] + rint(1, 3), prm[2], prm[3]); }
+ base.rot = (base.rot + 360 / (S.layers.length + 2)) % 360; base.scale = clamp(base.scale * rnd(.7, .95), .3, 1.5);
+ S.layers.push(base); S.active = S.layers.length - 1; dirtyGen = true; renderLayers(); renderPanel(); toast("Nieuwe laag toegevoegd");
+}
+
+function renderPanel() {
+ const b = $("#pbody"); b.innerHTML = ""; const L = AL(), T = TYPES[L.type], V = S.view, A = S.anim;
+ $$("#tabs button").forEach(x => x.classList.toggle("act", x.dataset.t === tab));
+ const regen = () => { dirtyGen = true; updateStats(); };
+ if (tab === "vorm") {
+  const s1 = sec(b, "Type figuur"); const tg = el("div", "types");
+  for (const k in TYPES) { const bt = el("button", "type" + (k === L.type ? " act" : ""), `<b>${TYPES[k].icon}</b>${TYPES[k].name}`); bt.type = "button"; bt.addEventListener("click", () => { const keep = {zMode: L.zMode, depth: L.depth, palette: L.palette, cmode: L.cmode, color: L.color, width: L.width, opacity: L.opacity, scale: L.scale, rot: L.rot, visible: true}; S.layers[S.active] = newLayer(k, keep); regen(); prog = 0; renderLayers(); renderPanel(); }); tg.append(bt); }
+  s1.append(tg, el("p", "tdesc", T.desc));
+  const s2 = sec(b, "Instellingen");
+  T.params.forEach(([k, lab, mn, mx, st]) => slider(s2, lab, L.p[k], mn, mx, st, v => { L.p[k] = v; regen(); if (k === "r") markKit(); }));
+  if (L.type === "hypo" || L.type === "epi") {
+   const s3 = sec(b, "Spirograaf-doos: kies een wiel"); const kit = el("div", "kit");
+   KIT.forEach(n => { const bt = el("button", n === Math.round(L.p.r) ? "act" : "", n); bt.type = "button"; bt.dataset.n = n; bt.addEventListener("click", () => { L.p.r = n; regen(); prog = 0; renderPanel(); }); kit.append(bt); });
+   s3.append(kit); s3.append(el("p", "note", "Getallen = aantal tanden, zoals in een echte spirograafdoos. Ringen hebben vaak 96 of 105 tanden."));
+  }
+  const s4 = sec(b, "Over deze figuur"); s4.append(el("div", "stat", "")); s4.lastChild.id = "stats"; updateStats();
+  const s5 = sec(b, "Laag"); const r = el("div", "row");
+  [["⧉ Dupliceren", () => { S.layers.splice(S.active + 1, 0, clone(L)); S.active++; dirtyGen = true; renderLayers(); renderPanel(); }],
+   ["🎲 Laag variëren", () => { randomizeLayer(L); dirtyGen = true; prog = 0; renderLayers(); renderPanel(); }],
+   ["🗑 Verwijderen", () => { if (S.layers.length < 2) return toast("Er moet minstens één laag zijn"); S.layers.splice(S.active, 1); S.active = Math.max(0, S.active - 1); renderLayers(); renderPanel(); }, "danger"]
+  ].forEach(([t, fn, c]) => { const bt = el("button", "sbtn " + (c || ""), t); bt.type = "button"; bt.addEventListener("click", fn); r.append(bt); });
+  s5.append(r);
+ }
+ if (tab === "3d") {
+  const s1 = sec(b, "3D-vervorming van deze laag"); chips(s1, ZMODES, L.zMode, v => { L.zMode = v; regen(); renderPanel(); });
+  const s1b = el("div"); s1b.style.marginTop = "12px"; s1.append(s1b);
+  slider(s1b, "Sterkte", L.depth, 0, 1.5, .01, v => { L.depth = v; regen(); });
+  if (["golf", "rimpel", "wervel"].includes(L.zMode)) slider(s1b, "Frequentie", L.zk, 1, 16, 1, v => { L.zk = v; regen(); });
+  slider(s1b, "Grootte", L.scale, .2, 1.6, .01, v => { L.scale = v; });
+  slider(s1b, "Draaihoek", L.rot, 0, 360, 1, v => { L.rot = v; }, v => v + "°");
+  const s2 = sec(b, "Camera");
+  slider(s2, "Perspectief", V.persp, 0, 1, .01, v => V.persp = v);
+  slider(s2, "Zoom", S.cam.zoom, .25, 6, .01, v => S.cam.zoom = v);
+  slider(s2, "Auto-rotatie", V.autoRot, -1, 1, .01, v => { V.autoRot = v; syncHUD(); });
+  const r = el("div", "row"); [["⬇ Boven", () => { S.cam.pitch = 0; S.cam.yaw = 0; }], ["◢ Schuin", () => S.cam.pitch = .75], ["↔ Zij", () => S.cam.pitch = 1.5], ["⟲ Reset", () => { S.cam.zoom = 1; S.cam.pitch = .75; V.persp = .55; renderPanel(); }]]
+   .forEach(([t, fn]) => { const bt = el("button", "sbtn", t); bt.type = "button"; bt.addEventListener("click", fn); r.append(bt); });
+  s2.append(r); s2.append(el("p", "note", "Tip: sleep om te draaien, scroll of knijp om te zoomen, dubbelklik om te herstellen."));
+ }
+ if (tab === "kleur") {
+  const s0 = sec(b, "Tekenstijl (alle lagen)"); chips(s0, STYLES, V.style, v => { V.style = v; if (v === "inkt" && BGDEF[V.bg].dark) { V.bg = "papier"; renderPanel(); } });
+  const s1 = sec(b, "Kleurenpalet"); const pg = el("div", "pals");
+  for (const k in PALETTES) { const bt = el("button", "pal" + (k === L.palette ? " act" : ""), `<i style="background:linear-gradient(90deg,${PALETTES[k].join(",")})"></i>${k}`); bt.type = "button"; bt.addEventListener("click", () => { L.palette = k; dirtyCol = true; renderLayers(); pg.querySelectorAll(".pal").forEach(x => x.classList.toggle("act", x === bt)); }); pg.append(bt); }
+  s1.append(pg);
+  const s2 = sec(b, "Kleur volgt…"); chips(s2, CMODES, L.cmode, v => { L.cmode = v; dirtyCol = true; renderPanel(); });
+  if (L.cmode === "effen") { const r = el("div", "row"); r.style.marginTop = "10px"; const ci = el("input"); ci.type = "color"; ci.value = L.color; ci.addEventListener("input", () => { L.color = ci.value; dirtyCol = true; }); r.append(ci, el("span", "note", "Kies een eigen kleur")); s2.append(r); }
+  const s3 = sec(b, "Lijn");
+  slider(s3, "Lijndikte (alle lagen)", V.width, .3, 6, .05, v => V.width = v);
+  slider(s3, "Dikte deze laag", L.width, .2, 4, .05, v => L.width = v);
+  slider(s3, "Dekking deze laag", L.opacity, .05, 1, .01, v => L.opacity = v);
+  slider(s3, "Gloed", V.glow, 0, 3, .05, v => V.glow = v);
+  const s4 = sec(b, "Achtergrond"); chips(s4, BGS, V.bg, v => { V.bg = v; });
+ }
+ if (tab === "beweging") {
+  const s1 = sec(b, "Tekenen"); chips(s1, [["opbouwen", "✍️ Opbouwen"], ["lus", "🔁 Herhalen"], ["komeet", "☄️ Komeet"], ["direct", "⚡ Direct"]], A.mode, v => { A.mode = v; prog = v === "direct" ? 1 : 0; playing = true; syncHUD(); renderPanel(); });
+  const s1b = el("div"); s1b.style.marginTop = "12px"; s1.append(s1b);
+  slider(s1b, "Tekensnelheid", A.speed, .1, 8, .05, v => A.speed = v, v => fmt(v, 2) + "×");
+  if (A.mode === "komeet") slider(s1b, "Staartlengte", A.tail, .02, .8, .01, v => A.tail = v, v => Math.round(v * 100) + "%");
+  const s2 = sec(b, "Levende vorm (morph)"); chips(s2, [["uit", "Uit"], ["adem", "🫁 Ademen"], ["diepte", "🌊 Golvende diepte"], ["alles", "✨ Allebei"]], A.morph, v => { A.morph = v; if (v === "uit") dirtyGen = true; renderPanel(); });
+  if (A.morph !== "uit") { const d = el("div"); d.style.marginTop = "12px"; s2.append(d); slider(d, "Hoeveelheid", A.morphAmt, .05, 1, .01, v => A.morphAmt = v); slider(d, "Tempo", A.morphSpeed, .02, 1.5, .01, v => A.morphSpeed = v); s2.append(el("p", "note", `De vorm verandert continu. Bij ‘Ademen’ beweegt de parameter “${TYPES[L.type].params.find(q => q[0] === TYPES[L.type].morph)[1]}”.`)); }
+  const s3 = sec(b, "Lagen laten draaien"); slider(s3, "Draaisnelheid", A.spin, -1.5, 1.5, .01, v => A.spin = v);
+  s3.append(el("p", "note", "Even lagen draaien de andere kant op dan oneven lagen – een hypnotiserend uurwerk."));
+  const s4 = sec(b, "Geluid"); toggle(s4, "🎵 Spirograaf laten zingen", A.sound, v => { A.sound = v; if (v) ensureAudio(); syncHUD(); }, "Elke afstand tot het midden wordt een noot in een pentatonische toonladder.");
+ }
+ if (tab === "fx") {
+  const s1 = sec(b, "Symmetrie (caleidoscoop)");
+  slider(s1, "Kopieën rondom", V.sym, 1, 12, 1, v => V.sym = v, v => v === 1 ? "uit" : v + "×");
+  toggle(s1, "Spiegelen", V.mirror, v => V.mirror = v, "Voegt een gespiegelde versie toe");
+  const s2 = sec(b, "Effecten");
+  toggle(s2, "📷 Lange sluitertijd", V.exposure, v => V.exposure = v, "Bewegingen laten lichtsporen achter");
+  toggle(s2, "🕶️ 3D-bril (rood/cyaan)", V.anaglyph, v => V.anaglyph = v, "Echt diepte-effect met een anaglyph-bril");
+  toggle(s2, "🌗 Diepteschaduw", V.depthShade, v => V.depthShade = v, "Verder weg = donkerder");
+  toggle(s2, "⚙️ Tandwielen tonen", V.gears, v => { V.gears = v; syncHUD(); }, "Bij hypo- en epitrochoïde (niet bij Om een bol / Wervel)");
+  toggle(s2, "✒️ Pen-gloed tonen", V.head, v => V.head = v);
+  const s3 = sec(b, "Kwaliteit"); slider(s3, "Detail (punten)", V.quality, .3, 2.5, .05, v => { V.quality = v; dirtyGen = true; updateStats(); }, v => fmt(v, 2) + "×");
+  s3.append(el("p", "note", "Lager = sneller op oudere laptops; hoger = gladdere lijnen bij export."));
+ }
+}
+function markKit() { $$(".kit button").forEach(b => b.classList.toggle("act", +b.dataset.n === Math.round(AL().p.r))); }
+function updateStats() {
+ const box = $("#stats"); if (!box) return; const L = AL(); generate(L); const g = L._g;
+ box.innerHTML = `<div><span>Patroon</span><b>${g.info}</b></div><div><span>Punten</span><b>${fmt(g.N, 0)}</b></div><div><span>Lijnlengte</span><b>${fmt(g.length / g.maxR, 0)} × straal</b></div><div><span>Lagen</span><b>${S.layers.length}</b></div>`;
+}
+
+/* HUD */
+const MODE_TXT = {opbouwen: "Opbouwen", lus: "Herhalen", komeet: "Komeet", direct: "Direct"};
+function syncHUD() {
+ $("#hPlay").textContent = playing ? "⏸" : "▶"; $("#hGears").classList.toggle("on", S.view.gears);
+ $("#hSound").textContent = S.anim.sound ? "🔊" : "🔇"; $("#hSound").classList.toggle("on", S.anim.sound);
+ $("#hRot").classList.toggle("on", S.view.autoRot !== 0); $("#hMode").textContent = MODE_TXT[S.anim.mode];
+}
+let hudT = 0;
+function updateHUD() {
+ if (time - hudT < .1) return; hudT = time;
+ const p = S.anim.mode === "direct" ? 1 : prog; $("#hPct").textContent = Math.round(p * 100) + "%";
+ if (!scrubbing) $("#hScrub").value = Math.round(p * 1000);
+ const L = AL(); if (L && L._g) $("#hStat").innerHTML = `<b>${TYPES[L.type].icon} ${TYPES[L.type].name}</b><br>${L._g.info}`;
+}
+let scrubbing = false;
+$("#hScrub").addEventListener("input", e => { scrubbing = true; prog = +e.target.value / 1000; if (S.anim.mode === "direct") { S.anim.mode = "opbouwen"; } playing = false; syncHUD(); });
+$("#hScrub").addEventListener("change", () => scrubbing = false);
+$("#hPlay").addEventListener("click", togglePlay);
+function togglePlay() { playing = !playing; if (playing && prog >= 1 && S.anim.mode === "opbouwen") prog = 0; syncHUD(); }
+$("#hRestart").addEventListener("click", () => { prog = 0; holdT = 0; playing = true; if (S.anim.mode === "direct") S.anim.mode = "opbouwen"; syncHUD(); if (tab === "beweging") renderPanel(); });
+$("#hGears").addEventListener("click", () => { S.view.gears = !S.view.gears; syncHUD(); if (tab === "fx") renderPanel(); });
+$("#hSound").addEventListener("click", () => { S.anim.sound = !S.anim.sound; if (S.anim.sound) ensureAudio(); syncHUD(); toast(S.anim.sound ? "🎵 Geluid aan – de pen zingt tijdens het tekenen" : "Geluid uit"); if (tab === "beweging") renderPanel(); });
+$("#hRot").addEventListener("click", () => { S.view.autoRot = S.view.autoRot ? 0 : .12; syncHUD(); if (tab === "3d") renderPanel(); });
+const sidePanel = $("#side");
+$("#hPanel").addEventListener("click", () => sidePanel.classList.toggle("hidden"));
+$("#bShow").addEventListener("click", () => sidePanel.classList.remove("hidden"));
+$$("#tabs button").forEach(b => b.addEventListener("click", () => { tab = b.dataset.t; renderPanel(); }));
+
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
+
+/* ===================== RANDOM ===================== */
+function randomizeLayer(L, keepType) {
+ const types = ["hypo", "hypo", "hypo", "epi", "epi", "sphere", "torus", "liss", "harmo", "fourier", "fourier", "rose", "lorenz"];
+ const type = keepType ? L.type : pick(types), N = newLayer(type);
+ const p = N.p;
+ switch (type) {
+  case "hypo": p.R = pick([96, 105, 96, 144, 120]); p.r = pick(KIT.filter(k => k < p.R - 6)); p.d = +rnd(.35, 1.25).toFixed(2); break;
+  case "epi": p.R = pick([48, 60, 72, 84, 96]); p.r = pick(KIT.filter(k => k <= 60)); p.d = +rnd(.3, 1.3).toFixed(2); break;
+  case "sphere": p.p = rint(3, 25); p.q = rint(1, 9); p.amp = +rnd(.4, 1).toFixed(2); p.tw = +rnd(0, .6).toFixed(2); break;
+  case "torus": p.p = rint(2, 9); p.q = rint(3, 17); p.ratio = +rnd(.25, .7).toFixed(2); break;
+  case "liss": p.a = rint(1, 7); p.b = rint(1, 7); p.c = rint(1, 9); p.ph = +rnd(0, 3).toFixed(2); break;
+  case "harmo": p.f1 = +rnd(1.5, 4).toFixed(3); p.f2 = Math.round(p.f1) + +rnd(-.02, .02).toFixed(3); p.f3 = +rnd(1.5, 4).toFixed(3); p.damp = +rnd(.002, .012).toFixed(4); p.ph = +rnd(0, 3).toFixed(2); break;
+  case "fourier": p.n2 = pick([-11, -9, -7, -5, -4, 3, 4, 5, 6, 7, 9, 11]); p.a2 = +rnd(.25, .7).toFixed(2); p.n3 = pick([-19, -17, -13, -11, 13, 15, 17, 21]); p.a3 = +rnd(.08, .4).toFixed(2); p.zn = rint(0, 9); p.za = +rnd(0, .5).toFixed(2); break;
+  case "rose": p.n = rint(1, 9); p.dd = rint(1, 9); p.zm = rint(0, 8); p.zh = +rnd(0, .6).toFixed(2); break;
+  case "lorenz": p.rho = +rnd(24, 40).toFixed(1); break;
+ }
+ const flat = ["hypo", "epi", "fourier", "rose"].includes(type);
+ Object.assign(L, N, {
+  zMode: flat ? pick(["plat", "golf", "golf", "koepel", "helix", "rimpel", "bol", "wervel", "kegel"]) : pick(["plat", "plat", "golf"]),
+  depth: +rnd(.2, .8).toFixed(2), zk: rint(2, 8), palette: pick(Object.keys(PALETTES)), cmode: pick(["verloop", "lus", "lus", "hoek", "snelheid", "diepte", "hoogte"]),
+  rot: rint(0, 359), scale: L.scale || 1, visible: true
+ });
+}
+function surprise() {
+ const n = pick([1, 1, 2, 2, 3]); S.layers = [];
+ for (let i = 0; i < n; i++) { const L = newLayer(); randomizeLayer(L); L.scale = +(1 - i * rnd(.12, .25)).toFixed(2); if (i && Math.random() < .6) { L.type = S.layers[0].type; L.p = Object.assign({}, S.layers[0].p); if (L.type === "hypo" || L.type === "epi") L.p.r = pick(KIT.filter(k => k < L.p.R - 6)); } S.layers.push(L); }
+ const V = S.view; V.style = pick(["neon", "neon", "neon", "lijn", "buis", "punten", "draad"]); V.bg = pick(["nacht", "nacht", "zwart", "aurora", "messing", "blauwdruk"]);
+ V.sym = pick([1, 1, 1, 1, 2, 3, 5]); V.mirror = Math.random() < .15; V.width = +rnd(1, 2.4).toFixed(2);
+ S.anim.spin = Math.random() < .3 ? +rnd(-.4, .4).toFixed(2) : 0;
+ S.active = 0; prog = 0; playing = true; if (S.anim.mode === "direct") S.anim.mode = "opbouwen";
+ dirtyGen = true; renderLayers(); renderPanel(); syncHUD();
+ toast(`🎲 ${S.layers.map(L => TYPES[L.type].name).join(" + ")}`);
+}
+$("#bSurprise").addEventListener("click", surprise);
+
+/* ===================== PRESETS / GALLERY ===================== */
+const PRESETS = [
+ {n: "Klassieke bloem", d: "96 / 52 tanden · neon", s: {layers: [newLayer("hypo", {p: {R: 96, r: 52, d: .8}, palette: "Neon", cmode: "lus"})], view: {style: "neon", bg: "nacht", sym: 1}}},
+ {n: "Messing uurwerk", d: "Eerbetoon aan de steampunk-versie", s: {layers: [newLayer("hypo", {p: {R: 96, r: 60, d: .9}, palette: "Messing", cmode: "lus", zMode: "golf", depth: .25, zk: 7}), newLayer("hypo", {p: {R: 96, r: 36, d: 1.05}, palette: "Goud & zilver", cmode: "verloop", scale: .78, rot: 20})], view: {style: "buis", bg: "messing", gears: true, width: 1.1}}},
+ {n: "Bol-kant", d: "Spirograaf op een bol", s: {layers: [newLayer("sphere", {p: {p: 11, q: 4, amp: .9, tw: .25}, palette: "Aurora", cmode: "lus"})], view: {style: "neon", bg: "aurora"}}},
+ {n: "Torusknoop (3,7)", d: "Glanzende 3D-buis", s: {layers: [newLayer("torus", {p: {p: 3, q: 7, ratio: .45}, palette: "Vaporwave", cmode: "verloop"})], view: {style: "buis", bg: "nacht", width: 1.6}}},
+ {n: "Lissajous-lantaarn", d: "3 : 4 : 5 in parels", s: {layers: [newLayer("liss", {p: {a: 3, b: 4, c: 5, ph: .6}, palette: "Oceaan", cmode: "diepte"})], view: {style: "punten", bg: "zwart"}}},
+ {n: "Harmonograaf", d: "Inkt op papier", s: {layers: [newLayer("harmo", {p: {f1: 2.01, f2: 3, f3: 2.995, damp: .006, ph: .8}, palette: "Inkt", cmode: "verloop"})], view: {style: "inkt", bg: "papier", width: .9}}},
+ {n: "Epicykel-ster", d: "Drie draaiende cirkels", s: {layers: [newLayer("fourier", {p: {n2: 7, a2: .5, n3: -17, a3: .25, zn: 5, za: .3}, palette: "Zonsondergang", cmode: "hoek"})], view: {style: "neon", bg: "nacht"}}},
+ {n: "Golvende mandala", d: "Caleidoscoop × 3", s: {layers: [newLayer("hypo", {p: {R: 96, r: 36, d: 1.1}, palette: "Regenboog", cmode: "hoek", zMode: "golf", depth: .5, zk: 6, scale: .7})], view: {style: "neon", bg: "nacht", sym: 3, width: 1.1}}},
+ {n: "Lorenz-vlinder", d: "Chaos in vuur", s: {layers: [newLayer("lorenz", {palette: "Vuur", cmode: "snelheid"})], view: {style: "neon", bg: "zwart", width: 1.1}}},
+ {n: "Rozenlantaarn", d: "Rozet 5/8 op een koepel", s: {layers: [newLayer("rose", {p: {n: 5, dd: 8, zm: 3, zh: .35}, palette: "Zonsondergang", cmode: "lus", zMode: "koepel", depth: .6})], view: {style: "neon", bg: "aurora"}}},
+ {n: "Wenteltrap", d: "Spirograaf als spiraaltrap", s: {layers: [newLayer("hypo", {p: {R: 105, r: 84, d: .9}, palette: "IJs", cmode: "verloop", zMode: "helix", depth: 1.1})], view: {style: "neon", bg: "blauwdruk"}}},
+ {n: "Vaporwave-bloemen", d: "Drie epitrochoïden", s: {layers: [newLayer("epi", {p: {R: 60, r: 24, d: .9}, palette: "Vaporwave", cmode: "lus"}), newLayer("epi", {p: {R: 60, r: 15, d: 1.2}, palette: "Neon", cmode: "hoek", scale: .65, rot: 30}), newLayer("epi", {p: {R: 60, r: 40, d: .6}, palette: "Aurora", cmode: "verloop", scale: .4})], view: {style: "neon", bg: "nacht"}}},
+ {n: "Draadkunst", d: "Spijkers en draad", s: {layers: [newLayer("hypo", {p: {R: 96, r: 30, d: .9}, palette: "Goud & zilver", cmode: "hoek"})], view: {style: "draad", bg: "zwart", width: 1}}},
+ {n: "Wervelstorm", d: "Twist-vervorming", s: {layers: [newLayer("hypo", {p: {R: 120, r: 56, d: 1.2}, palette: "Aurora", cmode: "lus", zMode: "wervel", depth: .9, zk: 4})], view: {style: "neon", bg: "nacht"}}},
+ {n: "Planeet met ringen", d: "Om een bol gewikkeld", s: {layers: [newLayer("hypo", {p: {R: 96, r: 40, d: 1}, palette: "Oceaan", cmode: "lus", zMode: "bol", depth: .8}), newLayer("hypo", {p: {R: 105, r: 30, d: .5}, palette: "Messing", cmode: "verloop", scale: 1.25})], view: {style: "lijn", bg: "nacht", width: 1}}},
+ {n: "Bloemenwals", d: "Draaiende lagen", s: {layers: [newLayer("hypo", {p: {R: 96, r: 60, d: .8}, palette: "Zonsondergang", cmode: "lus"}), newLayer("hypo", {p: {R: 96, r: 42, d: .9}, palette: "Vaporwave", cmode: "lus", scale: .75}), newLayer("hypo", {p: {R: 96, r: 24, d: 1}, palette: "Neon", cmode: "lus", scale: .5})], view: {style: "neon", bg: "nacht"}, anim: {spin: .25}}}
+];
+function applyState(src) {
+ const s = clone(src);
+ S.layers = s.layers.map(L => Object.assign(newLayer(L.type), L, {p: Object.assign(newLayer(L.type).p, L.p)}));
+ const defV = {style: "neon", bg: "nacht", persp: .55, autoRot: .12, depthShade: true, width: 1.6, sym: 1, mirror: false, exposure: false, anaglyph: false, gears: true, head: true, quality: 1, glow: 1};
+ S.view = Object.assign(defV, s.view || {});
+ S.anim = Object.assign({mode: "opbouwen", speed: 1, tail: .18, morph: "uit", morphAmt: .35, morphSpeed: .25, spin: 0, sound: S.anim.sound}, s.anim || {});
+ if (s.cam) S.cam = Object.assign({yaw: .4, pitch: .75, zoom: 1}, s.cam);
+ S.active = 0; prog = S.anim.mode === "direct" ? 1 : 0; playing = true; dirtyGen = true;
+ renderLayers(); renderPanel(); syncHUD();
+}
+let galBuilt = false;
+function openGallery() {
+ $("#mGallery").classList.add("open");
+ if (galBuilt) return; galBuilt = true;
+ const gal = $("#gal");
+ PRESETS.forEach((pr, i) => {
+  const card = el("button", "gcard", `<canvas width="420" height="420"></canvas><div><b>${pr.n}</b><small>${pr.d}</small></div>`); card.type = "button";
+  card.addEventListener("click", () => { applyState(pr.s); $("#mGallery").classList.remove("open"); toast("🖼️ " + pr.n); });
+  gal.append(card);
+  setTimeout(() => {
+   const st = {layers: clone(pr.s).layers.map(L => Object.assign(newLayer(L.type), L, {p: Object.assign(newLayer(L.type).p, L.p)})), view: Object.assign({}, S.view, {sym: 1, mirror: false, anaglyph: false, exposure: false, quality: .7}, pr.s.view), anim: Object.assign({}, S.anim, {tail: .2})};
+   const saveQ = S.view.quality; S.view.quality = .7; st.layers.forEach(L => generate(L)); S.view.quality = saveQ;
+   const c = card.querySelector("canvas").getContext("2d"); (BGDEF[st.view.bg] || BGDEF.nacht).draw(c, 420, 420);
+   let m = .2; st.layers.forEach(L => m = Math.max(m, L._g.maxR * L.scale));
+   renderScene(c, 420, 420, st, {yaw: .4, pitch: .55, zoom: 1.02}, {prog: 1, mode: "direct", fit: m});
+  }, 40 + i * 30);
+ });
+}
+$("#bGallery").addEventListener("click", openGallery);
+$$("[data-close]").forEach(b => b.addEventListener("click", () => b.closest(".modal").classList.remove("open")));
+$$(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
+
+/* ===================== EXPORT ===================== */
+function closeMenus() { $("#mExport").classList.remove("open"); }
+$("#bExport").addEventListener("click", e => { e.stopPropagation(); $("#mExport").classList.toggle("open"); });
+document.addEventListener("click", e => { if (!e.target.closest(".menuwrap")) closeMenus(); });
+function download(name, url) { const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); }
+function exportPNG(w, h) {
+ const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d");
+ const V = S.view; (BGDEF[V.bg] || BGDEF.nacht).draw(x, w, h);
+ const o = {prog: S.anim.mode === "direct" ? 1 : prog, mode: S.anim.mode, fit, spin: spinT};
+ if (V.anaglyph) { renderScene(x, w, h, S, S.cam, Object.assign({}, o, {eye: -.035, override: [255, 30, 30]})); renderScene(x, w, h, S, S.cam, Object.assign({}, o, {eye: .035, override: [0, 230, 255]})); }
+ else renderScene(x, w, h, S, S.cam, o);
+ c.toBlob(b => { download(`spirograaf-${Date.now()}.png`, URL.createObjectURL(b)); toast("🖼️ PNG opgeslagen (" + w + " × " + h + ")"); }, "image/png");
+}
+function exportSVG() {
+ const w = 1600, h = 1600, proj = makeProjector(w, h, S, S.cam, 0, fit), V = S.view, bg = BGDEF[V.bg];
+ let out = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="${bg.flat}"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">`;
+ const c = [0, 0, 0], unit = w / 900;
+ S.layers.forEach((L, li) => {
+  if (!L.visible || !L._g) return; const g = L._g, ranges = visRanges(g.N, S.anim.mode === "direct" ? 1 : prog, S.anim.mode, S.anim.tail);
+  const spin = spinT * (li % 2 ? -1 : 1) * (1 + li * .35), copies = Math.max(1, V.sym), mir = V.mirror ? 2 : 1;
+  for (let cp = 0; cp < copies; cp++) for (let mi = 0; mi < mir; mi++) {
+   const ang = L.rot * Math.PI / 180 + cp * TAU / copies + spin, ca = Math.cos(ang), sa = Math.sin(ang), my = mi ? -1 : 1;
+   for (const [i0, i1] of ranges) {
+    const cs = Math.max(4, Math.ceil((i1 - i0) / 900));
+    for (let a = i0; a < i1 - 1; a += cs) {
+     const b = Math.min(a + cs, i1 - 1); let d = "", zm = 0;
+     for (let i = a; i <= b; i++) { const x = g.xs[i] * L.scale, y = g.ys[i] * L.scale * my, q = proj(x * ca - y * sa, x * sa + y * ca, g.zs[i] * L.scale); d += (i === a ? "M" : "L") + q.x.toFixed(1) + " " + q.y.toFixed(1); zm = q.z; }
+     shadeCol(L, g, (a + b) >> 1, zm, V, c);
+     out += `<path d="${d}" stroke="rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})" stroke-width="${(V.width * L.width * unit).toFixed(2)}" stroke-opacity="${L.opacity.toFixed(2)}"/>`;
+    }
+   }
+  }
+ });
+ out += "</g></svg>";
+ download(`spirograaf-${Date.now()}.svg`, URL.createObjectURL(new Blob([out], {type: "image/svg+xml"}))); toast("✒️ SVG opgeslagen");
+}
+function shareCode() {
+ const code = btoa(unescape(encodeURIComponent(JSON.stringify({v: 1, layers: clone(S.layers), view: S.view, anim: Object.assign({}, S.anim, {sound: false}), cam: S.cam}))));
+ try { history.replaceState(null, "", "#s=" + code); } catch (e) {}
+ const done = () => toast("🔗 Deelcode gekopieerd – ook opgeslagen in de adresbalk");
+ if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, () => { $("#loadTxt").value = code; $("#mLoad").classList.add("open"); toast("Kopieer de code uit het venster"); });
+ else { $("#loadTxt").value = code; $("#mLoad").classList.add("open"); }
+}
+function loadCode(code) {
+ try { const s = JSON.parse(decodeURIComponent(escape(atob(code.trim().replace(/^.*#s=/, ""))))); if (!s.layers || !s.layers.length) throw 0; s.layers.forEach(L => { if (!TYPES[L.type]) throw 0; }); applyState(s); toast("📥 Ontwerp geladen"); return true; }
+ catch (e) { toast("⚠️ Deze deelcode is ongeldig"); return false; }
+}
+$("#mExport").addEventListener("click", e => {
+ const b = e.target.closest("button"); if (!b) return; closeMenus(); const x = b.dataset.x;
+ if (x === "png2") exportPNG(Math.round(W * 2), Math.round(H * 2));
+ if (x === "png4") exportPNG(3840, Math.round(3840 * H / W));
+ if (x === "svg") exportSVG();
+ if (x === "share") shareCode();
+ if (x === "load") { $("#loadTxt").value = ""; $("#mLoad").classList.add("open"); }
+});
+$("#loadGo").addEventListener("click", () => { if (loadCode($("#loadTxt").value)) $("#mLoad").classList.remove("open"); });
+$("#bFull").addEventListener("click", () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); else document.exitFullscreen(); });
+
+/* ===================== LEARN ===================== */
+const WS = q => "https://nl.wikipedia.org/w/index.php?search=" + encodeURIComponent(q);
+$("#learn").innerHTML = `
+<div class="lgrid"><div>
+<h3>Wat is een spirograaf?</h3>
+<p>Een spirograaf is een tekenset met getande ringen en wieltjes. Je zet een pen in een gaatje van het wieltje en laat het wieltje binnen in (of om) de ring rollen. Omdat de tanden in elkaar grijpen, kan het wiel niet slippen – daardoor ontstaan perfect regelmatige patronen. Het speelgoed werd in de jaren zestig bekend gemaakt door de Britse ingenieur Denys Fisher, maar de wiskundige krommen zijn eeuwen ouder.</p>
+<h3>De wiskunde: hypotrochoïde</h3>
+<p>Ring met straal <b>R</b>, wiel met straal <b>r</b>, pen op afstand <b>d</b> van het midden van het wiel. Voor elke hoek <b>t</b> is de penpositie:</p>
+<div class="formula">x(t) = (R − r)·cos t + d·cos(((R − r)/r)·t)
+y(t) = (R − r)·sin t − d·sin(((R − r)/r)·t)</div>
+<p>Rolt het wiel aan de <b>buitenkant</b> (epitrochoïde), dan wordt (R − r) vervangen door (R + r).</p>
+<h3>Wanneer is het patroon rond?</h3>
+<p>Neem de <b>grootste gemene deler</b> g = ggd(R, r) van de tandenaantallen. Dan:</p>
+<div class="formula">aantal rondes  = r / g
+aantal lussen  = R / g</div>
+<p>Voorbeeld: ring 96, wiel 52 → ggd = 4 → het wiel gaat 13 keer rond en je krijgt 24 lussen. Kies je getallen zonder gemeenschappelijke deler (zoals 96 en 35), dan duurt het patroon heel lang en wordt het heel fijn.</p>
+<h3>Wat doet het pengat?</h3>
+<ul><li><b>d &lt; r</b> (pen binnen het wiel): zachte golven.</li><li><b>d = r</b> (pen op de rand): scherpe punten – een hypocycloïde.</li><li><b>d &gt; r</b> (verder dan de rand – kan alleen digitaal!): lussen en strikjes.</li></ul>
+</div><div>
+<h3>De andere figuren</h3>
+<ul>
+<li><b>Bol-spirograaf</b> – dezelfde rol-beweging, maar op een bol.</li>
+<li><b>Torusknoop</b> – een lijn over een donut; (p, q) zonder gemeenschappelijke deler geeft één knoop.</li>
+<li><b>Lissajous</b> – drie trillingen; bekend van oscilloscopen en het logo van de ABC.</li>
+<li><b>Harmonograaf</b> – Victoriaanse tekenmachine met slingers en demping.</li>
+<li><b>Epicykels</b> – cirkels op cirkels: de basis van Fourier-reeksen.</li>
+<li><b>Rozet</b> – r = cos(k·θ); bij k = n/d krijg je prachtige bloemen.</li>
+<li><b>Lorenz-attractor</b> – een eenvoudig weermodel uit 1963 dat chaos laat zien.</li>
+</ul>
+<h3>Creatieve tips</h3>
+<ul>
+<li>Combineer lagen met hetzelfde ringformaat en verschillende wielen.</li>
+<li>Gebruik <b>Per ronde</b> als kleurmodus: elke ronde van het wiel krijgt een eigen kleur.</li>
+<li>Zet <b>Lange sluitertijd</b> aan en draai de camera: lichtschilderen!</li>
+<li>Met een rood/cyaan-brilletje komt de <b>3D-bril</b>-modus echt uit het scherm.</li>
+<li>Exporteer als <b>SVG</b> voor een plotter, lasersnijder of print.</li>
+</ul>
+<h3>Sneltoetsen</h3>
+<p><kbd>Spatie</kbd> afspelen/pauze · <kbd>R</kbd> verras me · <kbd>G</kbd> tandwielen · <kbd>M</kbd> geluid · <kbd>H</kbd> paneel · <kbd>F</kbd> volledig scherm · <kbd>S</kbd> PNG · <kbd>1</kbd>–<kbd>6</kbd> kies laag · <kbd>+</kbd>/<kbd>−</kbd> zoom</p>
+<h3>Verder lezen</h3>
+<div class="links">
+${[["Spirograaf", "Spirograaf"], ["Hypotrochoïde", "Hypotrochoïde"], ["Epitrochoïde", "Epitrochoïde"], ["Torusknoop", "Torusknoop"], ["Lissajousfiguur", "Lissajousfiguur"], ["Harmonograaf", "Harmonograaf"], ["Lorenz-attractor", "Lorenz-attractor"], ["Grootste gemene deler", "Grootste gemene deler"]].map(([t, q]) => `<a href="${WS(q)}" target="_blank" rel="noopener noreferrer">${t}<span>Wikipedia ↗</span></a>`).join("")}
+</div></div></div>`;
+$("#bLearn").addEventListener("click", () => $("#mLearn").classList.add("open"));
+
+/* ===================== KEYS ===================== */
+document.addEventListener("keydown", e => {
+ if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && document.activeElement.type !== "range") return;
+ if ($(".modal.open")) { if (e.key === "Escape") $$(".modal.open").forEach(m => m.classList.remove("open")); return; }
+ const k = e.key.toLowerCase();
+ if (e.code === "Space") { e.preventDefault(); if (document.activeElement.tagName === "BUTTON") document.activeElement.blur(); togglePlay(); }
+ else if (k === "r") surprise();
+ else if (k === "g") $("#hGears").click();
+ else if (k === "m") $("#hSound").click();
+ else if (k === "h") sidePanel.classList.toggle("hidden");
+ else if (k === "f") $("#bFull").click();
+ else if (k === "s") exportPNG(Math.round(W * 2), Math.round(H * 2));
+ else if (k === "+" || k === "=") S.cam.zoom = clamp(S.cam.zoom * 1.15, .25, 8);
+ else if (k === "-") S.cam.zoom = clamp(S.cam.zoom / 1.15, .25, 8);
+ else if (/^[1-6]$/.test(k) && S.layers[+k - 1]) { S.active = +k - 1; renderLayers(); renderPanel(); }
+});
+
+/* ===================== INIT ===================== */
+resize();
+if (location.hash.startsWith("#s=")) loadCode(location.hash.slice(3));
+else applyState(PRESETS[1].s);
+renderLayers(); renderPanel(); syncHUD();
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

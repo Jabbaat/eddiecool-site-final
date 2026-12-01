@@ -113,11 +113,48 @@
 
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
-        /* Grid */
+        /* Grid — gebalanceerd voor 5 kaarten:
+           desktop 3 + 2 (gecentreerd), tablet 2 + 2 + 1 (gecentreerd), mobiel 1 kolom */
         .ai-apps-list {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(6, minmax(0, 1fr));
             gap: 3rem;
+        }
+
+        .ai-apps-list > .project-card {
+            grid-column: span 2;
+        }
+
+        .ai-apps-list > .project-card:nth-child(4) {
+            grid-column: 2 / span 2;
+        }
+
+        @media (max-width: 1080px) {
+            .ai-apps-list {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 2.5rem;
+            }
+
+            .ai-apps-list > .project-card:nth-child(4) {
+                grid-column: span 2;
+            }
+
+            .ai-apps-list > .project-card:nth-child(5) {
+                grid-column: 2 / span 2;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .ai-apps-list {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 2rem;
+            }
+
+            .ai-apps-list > .project-card,
+            .ai-apps-list > .project-card:nth-child(4),
+            .ai-apps-list > .project-card:nth-child(5) {
+                grid-column: auto;
+            }
         }
 
         /* Neomorfische Steampunk Cards */
@@ -176,6 +213,36 @@
             font-size: 1rem;
             margin-bottom: 2.5rem;
             flex-grow: 1;
+        }
+
+        /* Messing tag-plaatjes */
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            list-style: none;
+            padding: 0;
+            margin: 0 0 1.25rem;
+        }
+
+        .card-tags li {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--bronze-muted);
+            background: var(--slate-bg);
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid rgba(200, 127, 76, 0.18);
+            box-shadow: var(--neo-inset);
+            transition: color 0.3s, border-color 0.3s;
+        }
+
+        .project-card:hover .card-tags li {
+            color: var(--copper-accent);
+            border-color: rgba(200, 127, 76, 0.35);
         }
 
         /* Steampunk Buttons */
@@ -278,28 +345,71 @@
                 <div class="project-card">
                     <span class="card-icon">🪐</span>
                     <div>
-                        <h3>Orrery Zonnestelsel</h3>
-                        <p>Een mechanisch aangedreven 3D-simulatie van ons zonnestelsel. Ontdek de koperen banen van planeten en bestudeer de astrometrische telemetrie in real-time.</p>
+                        <h3>Zonnestelsel Verkenner</h3>
+                        <ul class="card-tags">
+                            <li>3D Simulatie</li>
+                            <li>Educatief</li>
+                            <li>Quiz</li>
+                        </ul>
+                        <p>Reis langs planeten en manen in een interactieve 3D-simulatie. Blader door de kosmische encyclopedie, vergelijk werelden, volg ruimtemissies en test je kennis in de quiz.</p>
                     </div>
-                    <a href="zonnestelsel.html" class="project-button">Activeer Mechanisme</a>
+                    <a href="zonnestelsel-verkenner.html" class="project-button">Start Verkenning</a>
+                </div>
+
+                <div class="project-card">
+                    <span class="card-icon">🏺</span>
+                    <div>
+                        <h3>Vloek van de Farao</h3>
+                        <ul class="card-tags">
+                            <li>3D Game</li>
+                            <li>First-Person</li>
+                            <li>Avontuur</li>
+                        </ul>
+                        <p>Daal af in de vervloekte tombes van Karnak en de Catacomben van Anubis. Bevecht mummies en scarabeeën met mythische wapens als de Staf van Ra in deze 3D first-person shooter.</p>
+                    </div>
+                    <a href="vloek-van-de-farao.html" class="project-button">Betreed de Tombe</a>
                 </div>
 
                 <div class="project-card">
                     <span class="card-icon">✨</span>
                     <div>
-                        <h3>Spirograaf 3D</h3>
-                        <p>Wiskundige precisie-kunst. Manipuleer de geometrische parameters via het messing controlepaneel en creëer gloeiende, meer-assige neon-patronen.</p>
+                        <h3>Spirograaf 3D Studio</h3>
+                        <ul class="card-tags">
+                            <li>Generatieve Kunst</li>
+                            <li>3D</li>
+                            <li>Export</li>
+                        </ul>
+                        <p>Wiskundige precisiekunst met virtuele tandwielen. Stapel lagen, vervorm je patronen in 3D, voeg animatie en geluid toe en exporteer of deel je creaties.</p>
                     </div>
-                    <a href="spirograaf.html" class="project-button">Kalibreer Patronen</a>
+                    <a href="spirograaf-3d-studio.html" class="project-button">Kalibreer Patronen</a>
                 </div>
 
                 <div class="project-card">
                     <span class="card-icon">🚀</span>
                     <div>
-                        <h3>Aether Shooter</h3>
-                        <p>Een door stoom aangedreven luchtgevecht tegen mechanische vijanden. Ontwijk projectielen, verzamel power-ups en vernietig de eindbaas in deze canvas-gestuurde arena.</p>
+                        <h3>Neon Vanguard</h3>
+                        <ul class="card-tags">
+                            <li>Arcade</li>
+                            <li>2D Shooter</li>
+                            <li>Engelstalig</li>
+                        </ul>
+                        <p>Een retro-moderne arcade shooter met 5 sectoren, 20 levels en 4 schepen. Upgrade je schip in de hangar, verpletter gigantische eindbazen en jaag op achievements.</p>
                     </div>
-                    <a href="shooter.html" class="project-button">Start Motoren</a>
+                    <a href="shooter-2d-neon-vanguard.html" class="project-button">Start Motoren</a>
+                </div>
+
+                <div class="project-card">
+                    <span class="card-icon">🎛️</span>
+                    <div>
+                        <h3>Polyritme Machine</h3>
+                        <ul class="card-tags">
+                            <li>Muziek</li>
+                            <li>Sequencer</li>
+                            <li>Audiovisueel</li>
+                        </ul>
+                        <p>Een circulaire kunst-sequencer waarin draaiende geometrische figuren ritmes en melodieën spelen. Sleutel aan synths, filters en echo en zie lichtsporen dansen in 3D.</p>
+                    </div>
+                    <a href="sequencer.html" class="project-button">Zet de Machine Aan</a>
                 </div>
 
             </section>
