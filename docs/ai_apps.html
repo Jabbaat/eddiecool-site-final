@@ -113,34 +113,17 @@
 
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
-        /* Grid — gebalanceerd voor 5 kaarten:
-           desktop 3 + 2 (gecentreerd), tablet 2 + 2 + 1 (gecentreerd), mobiel 1 kolom */
+        /* Grid — 6 kaarten: desktop 3 + 3, tablet 2 + 2 + 2, mobiel 1 kolom */
         .ai-apps-list {
             display: grid;
-            grid-template-columns: repeat(6, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 3rem;
-        }
-
-        .ai-apps-list > .project-card {
-            grid-column: span 2;
-        }
-
-        .ai-apps-list > .project-card:nth-child(4) {
-            grid-column: 2 / span 2;
         }
 
         @media (max-width: 1080px) {
             .ai-apps-list {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 2.5rem;
-            }
-
-            .ai-apps-list > .project-card:nth-child(4) {
-                grid-column: span 2;
-            }
-
-            .ai-apps-list > .project-card:nth-child(5) {
-                grid-column: 2 / span 2;
             }
         }
 
@@ -148,12 +131,6 @@
             .ai-apps-list {
                 grid-template-columns: minmax(0, 1fr);
                 gap: 2rem;
-            }
-
-            .ai-apps-list > .project-card,
-            .ai-apps-list > .project-card:nth-child(4),
-            .ai-apps-list > .project-card:nth-child(5) {
-                grid-column: auto;
             }
         }
 
@@ -410,6 +387,20 @@
                         <p>Een circulaire kunst-sequencer waarin draaiende geometrische figuren ritmes en melodieën spelen. Sleutel aan synths, filters en echo en zie lichtsporen dansen in 3D.</p>
                     </div>
                     <a href="sequencer.html" class="project-button">Zet de Machine Aan</a>
+                </div>
+
+                <div class="project-card">
+                    <span class="card-icon">🕹️</span>
+                    <div>
+                        <h3>Vertical Maze Arcade</h3>
+                        <ul class="card-tags">
+                            <li>Arcade</li>
+                            <li>Doolhof</li>
+                            <li>48 Levels</li>
+                        </ul>
+                        <p>Klim door 6 werelden vol doolhoven, van Neon Stad tot het Sterrenstation. Vind sleutels, open poorten, verzamel edelstenen en versla eindbazen als Mega Kong en de Lavadraak.</p>
+                    </div>
+                    <a href="vertical_maze_arcade_deluxe.html" class="project-button">Begin de Klim</a>
                 </div>
 
             </section>
