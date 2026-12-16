@@ -113,17 +113,29 @@
 
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
-        /* Grid — 6 kaarten: desktop 3 + 3, tablet 2 + 2 + 2, mobiel 1 kolom */
+        /* Grid — 7 kaarten: desktop 3 + 3 + 1 (gecentreerd), tablet 2 + 2 + 2 + 1 (gecentreerd), mobiel 1 kolom */
         .ai-apps-list {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 3rem;
         }
 
+        .ai-apps-list > .project-card:nth-child(7) {
+            grid-column: 2;
+        }
+
         @media (max-width: 1080px) {
             .ai-apps-list {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-columns: repeat(4, minmax(0, 1fr));
                 gap: 2.5rem;
+            }
+
+            .ai-apps-list > .project-card {
+                grid-column: span 2;
+            }
+
+            .ai-apps-list > .project-card:nth-child(7) {
+                grid-column: 2 / span 2;
             }
         }
 
@@ -131,6 +143,11 @@
             .ai-apps-list {
                 grid-template-columns: minmax(0, 1fr);
                 gap: 2rem;
+            }
+
+            .ai-apps-list > .project-card,
+            .ai-apps-list > .project-card:nth-child(7) {
+                grid-column: auto;
             }
         }
 
@@ -401,6 +418,20 @@
                         <p>Klim door 6 werelden vol doolhoven, van Neon Stad tot het Sterrenstation. Vind sleutels, open poorten, verzamel edelstenen en versla eindbazen als Mega Kong en de Lavadraak.</p>
                     </div>
                     <a href="vertical_maze_arcade_deluxe.html" class="project-button">Begin de Klim</a>
+                </div>
+
+                <div class="project-card">
+                    <span class="card-icon">🏎️</span>
+                    <div>
+                        <h3>Neon Rush City</h3>
+                        <ul class="card-tags">
+                            <li>3D Racegame</li>
+                            <li>Arcade</li>
+                            <li>Open Stad</li>
+                        </ul>
+                        <p>Scheur door een regenachtige neon-metropool in deze 3D arcade-racegame. Kies uit 3 auto's, drift voor nitro, ram obstakels omver en verzamel alle 40 neon-shards.</p>
+                    </div>
+                    <a href="neon-rush-city.html" class="project-button">Start de Motor</a>
                 </div>
 
             </section>
