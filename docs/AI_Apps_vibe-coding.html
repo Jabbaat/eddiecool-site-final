@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/jpeg" href="images/logoeddie.jpg">
+    <link rel="apple-touch-icon" href="images/logoeddie.jpg">
+    <meta name="theme-color" content="#1a1a1a">
+    <title>AI Apps vibe-coding | Eddiecool</title>
+    <meta name="description"
+        content="Ontdek interactieve AI Apps gebouwd met Vibe Coding: Zonnestelsel Verkenner, Spirograaf 3D Studio, Polyritme Machine en Periodiek Systeem, plus het Vibe Coding Manifest.">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="neo-theme.css">
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SYG5T1Z0MV"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-SYG5T1Z0MV');
+    </script>
+
+    <style>
+        /* ─── TYPOGRAFIE & RESET ─────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-color: var(--neo-bg, #121212);
+            color: var(--neo-text, #e2e8f0);
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+
+        /* ─── AI APPS SHOWCASE (EXACT FORMAT VAN AI APPS) ───────── */
+        .ai-apps-showcase {
+            --slate-bg: #1a1f24;
+            --slate-surface: #222831;
+            --copper-accent: #c87f4c;
+            --bronze-muted: #b08d6a;
+            --neon-amber: #ffb703;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+
+            --shadow-light: rgba(255, 255, 255, 0.03);
+            --shadow-dark: rgba(0, 0, 0, 0.5);
+
+            --neo-shadow: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+            --neo-shadow-hover: 12px 12px 20px var(--shadow-dark), -12px -12px 20px var(--shadow-light);
+            --neo-inset: inset 6px 6px 12px var(--shadow-dark), inset -6px -6px 12px var(--shadow-light);
+
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem 3rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .ai-apps-showcase .header-section {
+            text-align: center;
+            margin-bottom: 4.5rem;
+            position: relative;
+        }
+
+        .ai-apps-showcase .header-section h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            color: var(--text-main);
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+            text-shadow: 0 0 20px rgba(200, 127, 76, 0.3);
+        }
+
+        .ai-apps-showcase .header-section h1 span {
+            color: var(--copper-accent);
+        }
+
+        .ai-apps-showcase .header-section p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 640px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .ai-apps-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 3rem;
+        }
+
+        @media (max-width: 700px) {
+            .ai-apps-list {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 2rem;
+            }
+        }
+
+        .project-card {
+            background-color: var(--slate-surface);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            box-shadow: var(--neo-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--copper-accent), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--neo-shadow-hover);
+            border-color: rgba(200, 127, 76, 0.1);
+        }
+
+        .project-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            filter: drop-shadow(0 0 10px rgba(255, 183, 3, 0.4));
+        }
+
+        .project-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+        }
+
+        .project-card p {
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-size: 1rem;
+            margin-bottom: 2.5rem;
+            flex-grow: 1;
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            list-style: none;
+            padding: 0;
+            margin: 0 0 1.25rem;
+        }
+
+        .card-tags li {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--bronze-muted);
+            background: var(--slate-bg);
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid rgba(200, 127, 76, 0.18);
+            box-shadow: var(--neo-inset);
+            transition: color 0.3s, border-color 0.3s;
+        }
+
+        .project-card:hover .card-tags li {
+            color: var(--copper-accent);
+            border-color: rgba(200, 127, 76, 0.35);
+        }
+
+        .project-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--slate-bg);
+            color: var(--copper-accent);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            box-shadow: var(--neo-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-button::after {
+            content: '';
+            position: absolute;
+            width: 4px; height: 4px;
+            border-radius: 50%;
+            background: var(--neon-amber);
+            right: 1.2rem;
+            box-shadow: 0 0 8px var(--neon-amber);
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+
+        .project-button:hover {
+            color: var(--neon-amber);
+            box-shadow: var(--neo-inset);
+        }
+
+        .project-button:hover::after {
+            opacity: 1;
+            box-shadow: 0 0 12px var(--neon-amber);
+        }
+
+        /* ─── THEME TOGGLE ───────────────────────────────────────── */
+        .theme-toggle {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            color: white;
+            border: none;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            cursor: pointer;
+            z-index: 999;
+            box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4), 5px 5px 12px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-3px) scale(1.08);
+            box-shadow: 0 8px 30px rgba(168, 85, 247, 0.6), 5px 5px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ─── HERO ──────────────────────────────────────────────────── */
+        .hero {
+            padding: 5rem 2rem 4rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .hero-eyebrow {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--neo-accent, #a855f7);
+            margin-bottom: 1.75rem;
+            opacity: 0.85;
+        }
+
+        .hero .hero-title {
+            font-size: clamp(3.5rem, 11vw, 7.5rem);
+            line-height: 0.92;
+            margin-bottom: 1.75rem;
+            background: linear-gradient(135deg, #ffffff 0%, #a855f7 50%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.03em;
+        }
+
+        .hero-tagline {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            max-width: 660px;
+            margin: 0 auto 2.75rem;
+            color: var(--neo-text-muted, #94a3b8);
+            font-weight: 400;
+            line-height: 1.75;
+        }
+
+        .hero-cta-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* ─── KNOPPEN ────────────────────────────────────────────── */
+        .btn-neo-primary,
+        .btn-neo-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.9rem 2rem;
+            font-size: 1rem;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-neo-primary {
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            color: white;
+            box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4), 4px 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-neo-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(168, 85, 247, 0.6), 4px 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-neo-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--neo-text, #e2e8f0);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.25), -2px -2px 8px rgba(255, 255, 255, 0.04);
+        }
+
+        .btn-neo-secondary:hover {
+            transform: translateY(-3px);
+            border-color: rgba(168, 85, 247, 0.4);
+            color: var(--neo-accent, #a855f7);
+        }
+
+        /* ─── MARQUEE ────────────────────────────────────────────── */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+            padding: 0.85rem 0;
+            background: rgba(168, 85, 247, 0.06);
+            border-top: 1px solid rgba(168, 85, 247, 0.15);
+            border-bottom: 1px solid rgba(168, 85, 247, 0.15);
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 50s linear infinite;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 0.82rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--neo-accent, #a855f7);
+            opacity: 0.65;
+        }
+
+        @keyframes marquee {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* ─── LAYOUT & COMPONENTEN ───────────────────────────────── */
+        .manifesto-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 6rem 2rem;
+        }
+
+        .section-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--neo-accent, #a855f7);
+            margin-bottom: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .section-heading {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(1.9rem, 4.5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+            color: var(--neo-text, #fff);
+        }
+
+        .section-intro {
+            font-size: 1.1rem;
+            color: var(--neo-text-muted, #94a3b8);
+            max-width: 740px;
+            line-height: 1.85;
+            margin-bottom: 3.5rem;
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.3), transparent);
+            margin: 1rem 0 6rem;
+        }
+
+        /* Neomorfische Kaarten Basis */
+        .neo-card {
+            background: var(--neo-surface, #1e1e24);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 8px 8px 16px rgba(0, 0, 0, 0.5), -8px -8px 16px rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            will-change: transform;
+        }
+
+        /* ─── SECTIE 1: MANIFESTO ────────────────────────────────── */
+        .manifesto-quote {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(1.3rem, 3vw, 2rem);
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--neo-text, #fff);
+            margin-bottom: 2rem;
+            padding: 1.5rem 2rem;
+            background: rgba(168, 85, 247, 0.07);
+            border-left: 3px solid var(--neo-accent, #a855f7);
+            border-radius: 0 12px 12px 0;
+        }
+
+        .manifesto-text {
+            font-size: clamp(1.05rem, 2vw, 1.18rem);
+            line-height: 1.9;
+            color: var(--neo-text, #fff);
+            margin-bottom: 1.25rem;
+        }
+
+        .highlight {
+            color: var(--neo-accent, #a855f7);
+            font-weight: 600;
+        }
+
+        .highlight-cyan {
+            color: #06b6d4;
+            font-weight: 600;
+        }
+
+        .highlight-rose {
+            color: #f43f5e;
+            font-weight: 600;
+        }
+
+        .workflow-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-top: 2rem;
+        }
+
+        .workflow-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .workflow-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .workflow-step p {
+            font-size: 0.95rem;
+            color: var(--neo-text-muted, #94a3b8);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .principles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-top: 2.5rem;
+        }
+
+        .principle-card {
+            background: var(--neo-surface, #1e1e24);
+            border-radius: 20px;
+            padding: 2.25rem 1.75rem;
+            box-shadow: 6px 6px 14px rgba(0, 0, 0, 0.4), -6px -6px 14px rgba(255, 255, 255, 0.02);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .principle-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .principle-card h4 {
+            font-size: 1rem;
+            margin-bottom: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .principle-card p {
+            font-size: 0.9rem;
+            color: var(--neo-text-muted, #94a3b8);
+        }
+
+        /* ─── SECTIE 2: ANTIGRAVITY IDE ──────────────────────────── */
+        .antigravity-layout {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .card-icon-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .card-icon-badge {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.4), -4px -4px 8px rgba(255, 255, 255, 0.02);
+        }
+
+        .badge-purple {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.3), rgba(168, 85, 247, 0.2));
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .badge-cyan {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(6, 182, 212, 0.15));
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        .card-subtitle {
+            font-size: 0.8rem;
+            color: var(--neo-text-muted, #94a3b8);
+            font-weight: 500;
+        }
+
+        .antigravity-side-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .mode-card {
+            background: var(--neo-surface, #1e1e24);
+            border-radius: 20px;
+            padding: 1.85rem;
+            box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.4), -6px -6px 12px rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .mode-tag {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 0.25rem 0.7rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+        }
+
+        .tag-agent {
+            background: rgba(168, 85, 247, 0.15);
+            color: var(--neo-accent, #a855f7);
+            border: 1px solid rgba(168, 85, 247, 0.25);
+        }
+
+        .tag-editor {
+            background: rgba(6, 182, 212, 0.15);
+            color: #06b6d4;
+            border: 1px solid rgba(6, 182, 212, 0.25);
+        }
+
+        /* ─── SECTIE 3: ANDROID PANDA 4 ──────────────────────────── */
+        .android-hero-card {
+            border: 1px solid rgba(34, 197, 94, 0.22);
+            box-shadow: 10px 10px 20px rgba(0, 0, 0, 0.5), -10px -10px 20px rgba(255, 255, 255, 0.02), 0 0 50px rgba(34, 197, 94, 0.07);
+            margin-bottom: 2rem;
+        }
+
+        .android-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.3rem 0.85rem;
+            border-radius: 8px;
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.28);
+            margin-bottom: 1.5rem;
+        }
+
+        .badge-green {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.25), rgba(34, 197, 94, 0.15));
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .android-hero-text {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+        }
+
+        .android-hero-text p {
+            color: var(--neo-text-muted, #94a3b8);
+            margin-bottom: 1rem;
+        }
+
+        .kotlin-pill-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 1.25rem;
+        }
+
+        .kotlin-pill {
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.35rem 0.85rem;
+            border-radius: 8px;
+            background: rgba(168, 85, 247, 0.1);
+            color: var(--neo-accent, #a855f7);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+
+        .android-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .android-feature-card {
+            background: var(--neo-surface, #1e1e24);
+            border-radius: 20px;
+            padding: 1.85rem;
+            box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.4), -6px -6px 12px rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 0.85rem;
+            display: block;
+        }
+
+        .android-feature-card h4 {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            margin-bottom: 0.45rem;
+        }
+
+        .android-feature-card p {
+            font-size: 0.86rem;
+            color: var(--neo-text-muted, #94a3b8);
+        }
+
+        /* ─── SECTIE 4: MCP VS API ───────────────────────────────── */
+        .mcp-hero-card {
+            border: 1px solid rgba(245, 158, 11, 0.22);
+            box-shadow: 10px 10px 20px rgba(0, 0, 0, 0.5), -10px -10px 20px rgba(255, 255, 255, 0.02), 0 0 60px rgba(245, 158, 11, 0.06);
+            margin-bottom: 2rem;
+        }
+
+        .mcp-badge {
+            display: inline-flex;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.3rem 0.85rem;
+            border-radius: 8px;
+            background: rgba(245, 158, 11, 0.12);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            margin-bottom: 1.75rem;
+        }
+
+        .mcp-comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 1.5rem;
+            align-items: start;
+            margin-bottom: 2.5rem;
+        }
+
+        .vs-circle {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--neo-surface, #1e1e24);
+            box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.4), -4px -4px 8px rgba(255, 255, 255, 0.02);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #94a3b8;
+            margin-top: 2.5rem;
+        }
+
+        .comparison-block {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            padding: 1.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .api-block {
+            border-color: rgba(100, 116, 139, 0.2);
+        }
+
+        .mcp-block {
+            border-color: rgba(245, 158, 11, 0.25);
+            background: rgba(245, 158, 11, 0.03);
+        }
+
+        .comparison-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .label-api {
+            color: #64748b;
+        }
+
+        .label-mcp {
+            color: #f59e0b;
+        }
+
+        .mcp-bottom-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .github-flow-list {
+            list-style: none;
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .github-flow-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.9rem;
+            font-size: 0.93rem;
+            color: #94a3b8;
+        }
+
+        .flow-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #f59e0b;
+            flex-shrink: 0;
+            margin-top: 6px;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+        }
+
+        /* ─── CTA SECTIE ─────────────────────────────────────────── */
+        .cta-section {
+            text-align: center;
+            padding: 2rem 2rem 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .cta-card {
+            max-width: 760px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .cta-card h2 {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            margin-bottom: 1.25rem;
+            background: linear-gradient(135deg, #ffffff 0%, #a855f7 60%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cta-card p {
+            color: #94a3b8;
+            margin-bottom: 2.25rem;
+        }
+
+        footer {
+            background: rgba(10, 10, 10, 0.92);
+            color: #94a3b8;
+            text-align: center;
+            padding: 2.75rem 2rem;
+            border-top: 1px solid rgba(168, 85, 247, 0.12);
+            font-size: 0.88rem;
+        }
+
+        footer a {
+            color: var(--neo-accent, #a855f7);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 900px) {
+
+            .principles-grid,
+            .antigravity-layout,
+            .android-hero-text,
+            .android-grid,
+            .mcp-comparison-grid,
+            .mcp-bottom-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mcp-vs-badge {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero .hero-title {
+                font-size: 3rem;
+            }
+
+            .manifesto-container {
+                padding: 3rem 1.25rem;
+            }
+
+            .ai-apps-showcase {
+                padding: 3rem 1.25rem 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-wrapper">
+
+        <nav>
+            <div class="logo">
+                <a href="index.html">
+                    <img src="images/logo.png" alt="Eddiecool Logo" class="logo-img">
+                </a>
+            </div>
+            <span class="hamburger" id="hamburger-menu">&#9776;</span>
+            <ul class="menu">
+                <li><a href="index.html">🏠 Home</a></li>
+                <li><a href="projects.html">✨ Projecten</a></li>
+                <li><a href="ai_gallery.html">🖼️ Galerij</a></li>
+                <li><a href="muziek.html">🎵 Muziek</a></li>
+                <li><a href="AI_Apps_vibe-coding.html" class="active">⚡ AI Apps vibe-coding</a></li>
+                <li><a href="AI_Games.html">🎮 AI Games</a></li>
+                <li><a href="about.html">ℹ️ Over Mij</a></li>
+                <li><a href="contact.html">📧 Contact</a></li>
+            </ul>
+        </nav>
+
+        <button class="theme-toggle" id="themeToggle" aria-label="Thema wisselen">🌙</button>
+
+        <!-- ─── AI APPS BOVENAAN (ZELFDE FORMAT ALS AI APPS) ───────── -->
+        <main class="ai-apps-showcase" id="apps">
+            <div class="header-section">
+                <h1>AI Apps <span>vibe-coding</span></h1>
+                <p>Interactieve HTML-apps gebouwd met AI en Vibe Coding. Ontdek de precisie van gesimuleerde werelden, wetenschap, geometrie en geluid direct in je browser.</p>
+            </div>
+
+            <section class="ai-apps-list">
+
+                <div class="project-card">
+                    <span class="card-icon">🪐</span>
+                    <div>
+                        <h3>Zonnestelsel Verkenner</h3>
+                        <ul class="card-tags">
+                            <li>3D Simulatie</li>
+                            <li>Educatief</li>
+                            <li>Quiz</li>
+                        </ul>
+                        <p>Reis langs planeten en manen in een interactieve 3D-simulatie. Blader door de kosmische encyclopedie, vergelijk werelden, volg ruimtemissies en test je kennis in de quiz.</p>
+                    </div>
+                    <a href="zonnestelsel-verkenner.html" class="project-button">Start Verkenning</a>
+                </div>
+
+                <div class="project-card">
+                    <span class="card-icon">✨</span>
+                    <div>
+                        <h3>Spirograaf 3D Studio</h3>
+                        <ul class="card-tags">
+                            <li>Generatieve Kunst</li>
+                            <li>3D</li>
+                            <li>Export</li>
+                        </ul>
+                        <p>Wiskundige precisiekunst met virtuele tandwielen. Stapel lagen, vervorm je patronen in 3D, voeg animatie en geluid toe en exporteer of deel je creaties.</p>
+                    </div>
+                    <a href="spirograaf-3d-studio.html" class="project-button">Kalibreer Patronen</a>
+                </div>
+
+                <div class="project-card">
+                    <span class="card-icon">🎛️</span>
+                    <div>
+                        <h3>Polyritme Machine</h3>
+                        <ul class="card-tags">
+                            <li>Muziek</li>
+                            <li>Sequencer</li>
+                            <li>Audiovisueel</li>
+                        </ul>
+                        <p>Een circulaire kunst-sequencer waarin draaiende geometrische figuren ritmes en melodieën spelen. Sleutel aan synths, filters en echo en zie lichtsporen dansen in 3D.</p>
+                    </div>
+                    <a href="sequencer.html" class="project-button">Zet de Machine Aan</a>
+                </div>
+
+                <div class="project-card">
+                    <span class="card-icon">⚛️</span>
+                    <div>
+                        <h3>Periodiek Systeem</h3>
+                        <ul class="card-tags">
+                            <li>Wetenschap</li>
+                            <li>Interactief</li>
+                            <li>Quantum</li>
+                        </ul>
+                        <p>Een interactieve atlas der materie met alle elementen. Filter op chemische groep, bekijk bewegende elektronenschillen, eigenschappen en de kosmische oorsprong van elk atoom.</p>
+                    </div>
+                    <a href="periodiek-systeem.html" class="project-button">Verken Elementen</a>
+                </div>
+
+            </section>
+        </main>
+
+        <div class="marquee-container">
+            <div class="marquee-content">
+                ✦ VIBE CODING &nbsp;·&nbsp; ANTIGRAVITY IDE &nbsp;·&nbsp; ANDROID STUDIO PANDA 4 &nbsp;·&nbsp; KOTLIN
+                &nbsp;·&nbsp; AGENT MODE &nbsp;·&nbsp; MCP &nbsp;·&nbsp; MODEL CONTEXT PROTOCOL &nbsp;·&nbsp; GITHUB
+                INTEGRATIE &nbsp;·&nbsp; NATURAL LANGUAGE &nbsp;·&nbsp; ESTHETIEK &nbsp;·&nbsp; GEVOEL &nbsp;·&nbsp;
+                CREATIVITEIT EERST &nbsp;·&nbsp; NO CODE BARRIERS &nbsp;·&nbsp; AI POWERED &nbsp;·&nbsp; EDDIECOOL
+                &nbsp;·&nbsp; VIBE CODING &nbsp;·&nbsp; ANTIGRAVITY IDE &nbsp;·&nbsp; ANDROID STUDIO PANDA 4
+                &nbsp;·&nbsp; KOTLIN &nbsp;·&nbsp; AGENT MODE &nbsp;·&nbsp; MCP &nbsp;·&nbsp; MODEL CONTEXT PROTOCOL
+                &nbsp;·&nbsp; GITHUB INTEGRATIE &nbsp;·&nbsp; NATURAL LANGUAGE &nbsp;·&nbsp; ESTHETIEK &nbsp;·&nbsp;
+                GEVOEL &nbsp;·&nbsp; CREATIVITEIT EERST &nbsp;·&nbsp; NO CODE BARRIERS &nbsp;·&nbsp; AI POWERED
+                &nbsp;·&nbsp; EDDIECOOL &nbsp;·&nbsp;
+            </div>
+        </div>
+
+        <section class="hero" id="top">
+            <p class="hero-eyebrow">✨ Het Manifest</p>
+            <h2 class="hero-title">VIBE<br>CODING</h2>
+            <p class="hero-tagline">
+                Software bouwen via esthetiek, gevoel en natuurlijke taal.<br>
+                Geen rigide handmatig coderen — jij dicteert de vibe, de AI schrijft de werkelijkheid.
+            </p>
+            <div class="hero-cta-group">
+                <a href="#intro" class="btn-neo-primary">🌊 Lees het Manifest</a>
+                <a href="#antigravity" class="btn-neo-secondary">🚀 Antigravity IDE</a>
+                <a href="#android" class="btn-neo-secondary">📱 Android Panda 4</a>
+                <a href="#mcp" class="btn-neo-secondary">🔧 MCP vs API</a>
+            </div>
+        </section>
+
+        <div class="manifesto-container" id="intro">
+
+            <section class="intro-section">
+                <p class="section-label">Sectie 01 — De Filosofie</p>
+                <h2 class="section-heading">Wat is Vibe Coding?</h2>
+                <p class="section-intro">Een paradigmaverschuiving in hoe we software maken. Geen rigide blauwdrukken,
+                    geen compileerfouten als enige kompas — maar gevoel, esthetiek en intentie als sturend principe.</p>
+
+                <div class="neo-card intro-manifesto" id="manifesto-card">
+                    <blockquote class="manifesto-quote">
+                        "Code is niet het doel. Code is het medium. <span
+                            style="color: var(--neo-accent, #a855f7);">Jouw visie</span> is het doel."
+                    </blockquote>
+
+                    <p class="manifesto-text">
+                        Vibe Coding is de kunst van het <span class="highlight">sturen van een ontwikkelproces via
+                            esthetiek, gevoel en natuurlijke taal</span> — in plaats van je blind te staren op syntaxis
+                        en handmatig elke regel te typen. Het is de overtuiging dat <span class="highlight-cyan">de mens
+                            die een idee heeft</span> minstens zo waardevol is als de mens die de implementatie
+                        uitvoert.
+                    </p>
+
+                    <p class="manifesto-text">
+                        Je communiceert zoals je denkt: <em>"Ik wil een dashboard dat aanvoelt als een nachteditie van
+                            een cockpit — donker, precies, met data die pulseert."</em> De AI vertaalt dit naar werkende
+                        pixels. Jij beoordeelt, verfijnt, <span class="highlight-rose">dicteert de sfeer</span>. Je bent
+                        geen typemachine — je bent een <strong>regisseur</strong>.
+                    </p>
+
+                    <p class="manifesto-text">
+                        Dit is geen vervanging van diepgaand vakmanschap. Het is een <span class="highlight">versnelling
+                            van creatieve intentie</span>. De drempel tussen een meesterlijk idee en een werkende
+                        applicatie wordt geslecht — zodat meer mensen, sneller, mooiere dingen kunnen bouwen.
+                    </p>
+
+                    <div class="workflow-steps">
+                        <div class="workflow-step">
+                            <div class="workflow-num">1</div>
+                            <p><strong>Voel de Vibe.</strong> Definieer de sfeer, esthetiek en bedoeling in gewone taal.
+                                Denk in termen van gevoel, niet in klassen en functies.</p>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="workflow-num">2</div>
+                            <p><strong>Beschrijf het aan de AI.</strong> Geef context, gewenste stijl en
+                                kernfunctionaliteit. Wees specifiek over het gevoel, niet over de implementatie.</p>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="workflow-num">3</div>
+                            <p><strong>Beoordeel &amp; Stuur bij.</strong> Jij bent de eindverantwoordelijke. Keur goed,
+                                wijs af, verscherp de richting. De AI itereert.</p>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="workflow-num">4</div>
+                            <p><strong>Lanceer &amp; Deel.</strong> Van idee naar deployable product — in een fractie
+                                van de traditionele tijd.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="principles-grid">
+                    <div class="principle-card neo-card" data-tilt>
+                        <span class="principle-icon">🎨</span>
+                        <h4>Esthetiek Eerst</h4>
+                        <p>Begin met hoe het moet voelen en eruitzien. De technische implementatie volgt de creatieve
+                            intentie — nooit andersom.</p>
+                    </div>
+                    <div class="principle-card neo-card" data-tilt>
+                        <span class="principle-icon">🗯️</span>
+                        <h4>Natuurlijke Taal</h4>
+                        <p>Jouw moedertaal is de programmeertaal. Beschrijf in woorden wat je wilt bouwen; laat de AI de
+                            vertaling naar code verzorgen.</p>
+                    </div>
+                    <div class="principle-card neo-card" data-tilt>
+                        <span class="principle-icon">🎬</span>
+                        <h4>Jij als Regisseur</h4>
+                        <p>De AI is het filmproductieteam. Jij bent de regisseur die de visie bewakt, de beslissingen
+                            neemt en de richting bepaalt.</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <section class="antigravity-section" id="antigravity">
+                <p class="section-label">Sectie 02 — Web Ontwikkeling</p>
+                <h2 class="section-heading">🌌 Antigravity IDE</h2>
+                <p class="section-intro">De AI-studio waar vibe coding zijn ultieme thuis vindt. Antigravity neemt de
+                    rol van programmeur over — terwijl jij als regisseur het overzicht bewaart en de vibe dicteert.</p>
+
+                <div class="antigravity-layout">
+                    <div class="neo-card antigravity-main-card" data-tilt>
+                        <div class="card-icon-header">
+                            <div class="card-icon-badge badge-purple">🌌</div>
+                            <div>
+                                <div class="card-title">Antigravity IDE</div>
+                                <div class="card-subtitle">AI-Powered Development Studio</div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p>Antigravity is niet zomaar een code-editor. Het is een <strong>AI-studio die begrijpt hoe
+                                    jij denkt</strong>. Je typt een complex idee in gewone mensentaal en Antigravity
+                                vertaalt dit direct naar werkende, productie-klare code — inclusief de architectuur, de
+                                styling en de interacties.</p>
+                            <p>Stel je voor: je zegt <em>"Bouw me een dark mode dashboard met glassmorphism kaarten,
+                                    live data-visualisaties en een neomorfisch navigatiesysteem."</em> Antigravity
+                                begrijpt niet alleen de technische vereisten — het <strong>begrijpt de vibe</strong>.
+                                Het snapt dat glassmorphism een bepaald lichtgevoel vereist, dat neomorfisme diepte
+                                nodig heeft, en dat dark mode een specifiek kleurenpalet vraagt.</p>
+                            <p>Jouw rol? <strong>Overzicht bewaken. Bijsturen. De visie bewaken.</strong> Terwijl
+                                Antigravity de architectuur legt, de bestanden schrijft en de componenten verbindt,
+                                bepaal jij wat het project moet uitstralen en waar het naartoe gaat.</p>
+                        </div>
+                    </div>
+
+                    <div class="antigravity-side-cards">
+                        <div class="mode-card" data-tilt>
+                            <div class="mode-tag tag-agent">🤖 Agent Mode</div>
+                            <h4>De Architect</h4>
+                            <p>Jij droomt, de AI bouwt. Geef een complexe opdracht in gewone taal. De Agent doorloopt
+                                autonoom al je projectmappen, maakt een strategisch plan, schrijft meerdere bestanden
+                                tegelijkertijd en legt de complete fundering — terwijl jij focust op de grote lijn en de
+                                eindvibe.</p>
+                        </div>
+                        <div class="mode-card" data-tilt>
+                            <div class="mode-tag tag-editor">✏️ Editor Mode</div>
+                            <h4>De Metselaar</h4>
+                            <p>Absolute controle over de perfecte pixel. Zodra de basis staat, duik je in de Editor voor
+                                chirurgisch finetuning-werk. Open één specifiek bestand, pas die ene schaduw aan,
+                                verfijn de kleurovergang, slijp de microanimatie bij. Hier ben jij de baas — de AI doet
+                                gerichte aanpassingen precies waar jij dat wilt.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <section class="android-section" id="android">
+                <p class="section-label">Sectie 03 — Mobiele Apps</p>
+                <h2 class="section-heading">📱 Android Studio Panda 4</h2>
+                <p class="section-intro">Vibe coding stopt niet bij het web. De workflow vertaalt zich feilloos naar
+                    native app development — en Android Studio Panda 4 is het platform waar dit tot bloei komt.</p>
+
+                <div class="neo-card android-hero-card" data-tilt>
+                    <div class="android-badge badge-green"><span>📱</span> Android Studio Panda 4 — Native Kotlin
+                        Development</div>
+
+                    <div class="card-icon-header" style="margin-bottom: 2.25rem;">
+                        <div class="card-icon-badge badge-green" style="width: 66px; height: 66px; font-size: 2.4rem;">
+                            🐼</div>
+                        <div>
+                            <div class="card-title" style="font-size: 1.55rem;">De Vibe Coding Werkplaats voor Android
+                            </div>
+                            <div class="card-subtitle">Geavanceerde interfaces &amp; native mobiele applicaties met
+                                Kotlin</div>
+                        </div>
+                    </div>
+
+                    <div class="android-hero-text">
+                        <div>
+                            <p>Android Studio Panda 4 is meer dan een IDE — het is het perfecte podium voor de vibe
+                                coding filosofie in het mobiele domein. Met ingebouwde AI-assistentie begrijpt het
+                                platform <strong>jouw intentie</strong>, suggereert het de juiste Kotlin-patronen en
+                                helpt het je bij het bouwen van <strong>geavanceerde, native interfaces</strong> die op
+                                geen enkele manier generiek aanvoelen.</p>
+                            <p>Beschrijf de gebruikerservaring die je wilt creëren. Panda 4's tooling vertaalt dit naar
+                                <strong>Jetpack Compose UI's</strong> met vloeiende animaties, Material You design
+                                tokens en native Android performance — terwijl jij als regisseur de esthetiek bewaakt en
+                                de productrichting dicteert.</p>
+                        </div>
+                        <div>
+                            <p>De vibe coding workflow is in het mobiele ecosysteem zelfs krachtiger. Android Studio
+                                Panda 4 integreert <strong>Gemini AI direct in de editor</strong>: van code completion
+                                die jouw stijl aanleert, tot volledige schermgeneratie vanuit een prompt.</p>
+                            <p>Bouw een complexe onboarding flow, een interactief dashboard of een multi-screen
+                                app-architectuur — en stuur elke stap bij met natuurlijke taal. <strong>Kotlin en
+                                    Compose</strong> worden het canvas waarop jouw vibe tot leven komt.</p>
+                            <div class="kotlin-pill-group">
+                                <span class="kotlin-pill">Kotlin</span>
+                                <span class="kotlin-pill">Jetpack Compose</span>
+                                <span class="kotlin-pill">Material You</span>
+                                <span class="kotlin-pill">Gemini AI</span>
+                                <span class="kotlin-pill">Android 15+</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="android-grid">
+                    <div class="android-feature-card" data-tilt>
+                        <span class="feature-icon">🎨</span>
+                        <h4>Visuele UI Opbouw</h4>
+                        <p>Beschrijf je interface in gewone taal en laat Panda 4's AI-tooling complete Compose screens
+                            genereren met correcte state management en navigatie.</p>
+                    </div>
+                    <div class="android-feature-card" data-tilt>
+                        <span class="feature-icon">⚡</span>
+                        <h4>Kotlin &amp; Snelheid</h4>
+                        <p>Kotlin's expressieve syntax en Compose's declaratieve aanpak sluiten perfect aan bij de vibe
+                            coding mentaliteit: beschrijf wat je wilt, niet hoe het werkt.</p>
+                    </div>
+                    <div class="android-feature-card" data-tilt>
+                        <span class="feature-icon">🤷</span>
+                        <h4>Gemini in de Editor</h4>
+                        <p>Ingebouwde Gemini AI assisteert bij elke stap: van architectuurkeuzes tot het debuggen van
+                            complexe UI-states — altijd in context van jouw project.</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <section class="mcp-section" id="mcp">
+                <p class="section-label">Sectie 04 — De Regisseursrol</p>
+                <h2 class="section-heading">🔧 MCP versus API</h2>
+                <p class="section-intro">De technische verschuiving die vibe coding mogelijk maakt. Begrijp waarom MCP
+                    niet zomaar een volgende API is — maar een fundamenteel andere manier waarop AI met de wereld
+                    omgaat.</p>
+
+                <div class="neo-card mcp-hero-card" data-tilt>
+                    <div class="mcp-badge">🔧 Model Context Protocol — De Standaard voor Autonome AI</div>
+
+                    <div class="mcp-comparison-grid">
+                        <div class="comparison-block api-block">
+                            <div class="comparison-label label-api">Traditioneel</div>
+                            <div class="comparison-title">🐄 API</div>
+                            <p>Een API is de <strong>ruwe, passieve databrug</strong> naar een server. Het is een vast
+                                contract: je stuurt precies een bepaald verzoek, je krijgt precies een bepaald antwoord
+                                terug. De API begrijpt geen context, heeft geen geheugen en kan geen beslissingen nemen.
+                            </p>
+                            <p style="margin-top: 0.85rem;">Als je via een API met GitHub wilt werken, moet jij als
+                                ontwikkelaar elke stap handmatig orkestreren: authenticatie regelen, de juiste endpoint
+                                aanroepen, de response parsen, foutafhandeling schrijven — voor iedere individuele actie
+                                opnieuw.</p>
+                        </div>
+
+                        <div class="mcp-vs-badge">
+                            <div class="vs-circle">VS</div>
+                        </div>
+
+                        <div class="comparison-block mcp-block">
+                            <div class="comparison-label label-mcp">Modern · Intelligent</div>
+                            <div class="comparison-title">🔧 MCP</div>
+                            <p>Het <strong>Model Context Protocol</strong> is de open standaard die AI de intelligentie
+                                geeft om autonoom via die brug te handelen. MCP is niet passief — het geeft een AI-model
+                                een <strong>gereedschapskist van acties</strong> die het zelfstandig kan uitvoeren, in
+                                de juiste volgorde, op het juiste moment.</p>
+                            <p style="margin-top: 0.85rem;">Met MCP beschrijf jij het doel in gewone taal. De AI
+                                begrijpt welke tools nodig zijn, voert ze autonoom uit, combineert de resultaten en
+                                rapporteert terug. De AI <em>handelt</em> — in plaats van alleen te antwoorden.</p>
+                        </div>
+                    </div>
+
+                    <div
+                        style="padding: 1.5rem; background: rgba(255,255,255,0.02); border-radius: 14px; border: 1px solid rgba(255,255,255,0.05);">
+                        <p style="font-size: 0.95rem; color: var(--neo-text-muted, #94a3b8); line-height: 1.8;">
+                            <strong style="color: var(--neo-text, #fff);">De kernmetafoor:</strong> een API is de
+                            telefoonlijn naar een kantoor. MCP is de bekwame medewerker aan de andere kant van de lijn
+                            die begrijpt wat je bedoelt, de juiste mensen inschakelt en terugbelt als het geregeld is —
+                            zonder dat jij elke stap hoeft te dicteren.
+                        </p>
+                    </div>
+
+                    <div class="mcp-bottom-grid">
+                        <div class="github-integration-card" data-tilt>
+                            <span class="feature-icon">🐙</span>
+                            <h4>Antigravity &amp; GitHub MCP</h4>
+                            <p>Omdat Antigravity is gekoppeld via de GitHub MCP, ben je niet meer afhankelijk van lokale
+                                terminal-commando's. De AI beheert je repository autonoom.</p>
+                            <ul class="github-flow-list">
+                                <li>
+                                    <div class="flow-dot"></div> <strong>Uitlezen:</strong> Ziet direct je
+                                    mappenstructuur en actuele code.
+                                </li>
+                                <li>
+                                    <div class="flow-dot"></div> <strong>Branching:</strong> Maakt veilige
+                                    testomgevingen aan voor nieuwe features.
+                                </li>
+                                <li>
+                                    <div class="flow-dot"></div> <strong>Committen &amp; Pushen:</strong> Verpakt en
+                                    verzendt updates direct naar de server.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <section class="cta-section">
+                <div class="neo-card cta-card" data-tilt>
+                    <h2>Klaar om de regie te pakken?</h2>
+                    <p>Laat de syntax los. Focus op de vibe. Begin vandaag nog met bouwen op de snelheid van je
+                        gedachten.</p>
+                    <br>
+                    <a href="projects.html" class="btn-neo-primary">Bekijk mijn AI Projecten</a>
+                </div>
+            </section>
+
+        </div>
+    </div>
+    <footer>
+        <p>&copy; 2026 Eddiecool. Gebouwd met Vibe Coding, Antigravity IDE & Android Studio Panda 4. | <a
+                href="contact.html">Contact</a></p>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="webgl-bg.js"></script>
+
+    <script>
+        // 3D Tilt effect on hover
+        document.querySelectorAll('[data-tilt]').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const dx = (e.clientX - cx) / (rect.width / 2);
+                const dy = (e.clientY - cy) / (rect.height / 2);
+
+                const tiltX = (-dy * 4).toFixed(2);
+                const tiltY = (dx * 4).toFixed(2);
+
+                card.style.transform = `perspective(900px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) translateY(-4px)`;
+                card.style.boxShadow = card.style.boxShadow;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+
+        // Hamburger menu
+        document.getElementById("hamburger-menu").addEventListener("click", function() {
+            document.querySelector(".menu").classList.toggle("active");
+        });
+
+        // Theme Toggle Logic
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        if (localStorage.getItem('theme') === 'light') {
+            body.classList.add('light-override');
+            themeToggle.textContent = '🌙';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('light-override');
+            if (body.classList.contains('light-override')) {
+                themeToggle.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            } else {
+                themeToggle.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Periodiek Systeem der Elementen · Quantum Edition</title>
+
+<!-- Tailwind CSS via CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  if (window.tailwind) tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Orbitron', 'sans-serif'],
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+        }
+      }
+    }
+  };
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #04060f;
+    --panel: rgba(10, 14, 32, 0.72);
+    --line: rgba(148, 163, 255, 0.12);
+    --text: #e6ecff;
+    --muted: #8b95c9;
+  }
+  * { box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--text); }
+  body { font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
+
+  /* ---------- Achtergrond: sterrenveld + aurora + HUD-raster ---------- */
+  #starfield { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .aurora { position: fixed; inset: -20%; z-index: 0; pointer-events: none; filter: blur(80px); opacity: .55; }
+  .aurora span { position: absolute; border-radius: 50%; mix-blend-mode: screen; animation: drift 26s ease-in-out infinite alternate; }
+  .aurora span:nth-child(1) { width: 46vw; height: 46vw; left: 8%;  top: 4%;  background: radial-gradient(circle, #3b2bff 0%, transparent 65%); }
+  .aurora span:nth-child(2) { width: 40vw; height: 40vw; right: 6%; top: 18%; background: radial-gradient(circle, #00d4ff 0%, transparent 65%); animation-delay: -8s; }
+  .aurora span:nth-child(3) { width: 38vw; height: 38vw; left: 35%; bottom: 0; background: radial-gradient(circle, #ff2bd6 0%, transparent 65%); animation-delay: -16s; opacity: .7; }
+  @keyframes drift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(6vw,-4vh) scale(1.15); } }
+  .hud-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .35;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
+  }
+
+  .title-gradient {
+    background: linear-gradient(90deg, #7dd3fc, #a78bfa 35%, #f472b6 65%, #fde047);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shine 8s linear infinite;
+  }
+  @keyframes shine { to { background-position: 200% center; } }
+
+  .glass {
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,.08);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  /* ---------- Periodiek systeem grid ---------- */
+  .table-scroller { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #3b3f6b transparent; }
+  #ptable {
+    display: grid;
+    grid-template-columns: 22px repeat(18, minmax(52px, 1fr));
+    grid-template-rows: 18px repeat(7, auto) 16px repeat(2, auto);
+    gap: 5px;
+    min-width: 1060px;
+    position: relative;
+  }
+  .grp-label, .per-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); display: flex; align-items: center; justify-content: center; opacity: .8; }
+  .row-label { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; white-space: nowrap; }
+
+  .el-card {
+    --c: #94a3b8;
+    position: relative;
+    aspect-ratio: 1 / 1.12;
+    border-radius: 10px;
+    padding: 4px 6px 5px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    text-align: left; color: var(--text);
+    background:
+      linear-gradient(150deg,
+        color-mix(in srgb, var(--c) 30%, transparent) 0%,
+        color-mix(in srgb, var(--c) 7%, rgba(8, 12, 30, .75)) 65%);
+    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, opacity .35s ease, filter .35s ease;
+    animation: cardIn .7s cubic-bezier(.2,.8,.2,1) backwards;
+  }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(.9); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+  .el-card::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(90px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--c) 55%, transparent), transparent 65%);
+    opacity: 0; transition: opacity .3s ease;
+  }
+  .el-card::after {
+    content: ''; position: absolute; top: 0; left: -120%; width: 60%; height: 100%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.18), transparent);
+    transform: skewX(-20deg); transition: left .7s ease;
+  }
+  .el-card:hover::before, .el-card:focus-visible::before { opacity: 1; }
+  .el-card:hover::after { left: 160%; }
+  .el-card:hover, .el-card:focus-visible {
+    transform: translateY(-4px) scale(1.14);
+    z-index: 10;
+    outline: none;
+    box-shadow:
+      0 0 0 1px var(--c),
+      0 12px 30px -6px color-mix(in srgb, var(--c) 70%, transparent),
+      0 0 46px color-mix(in srgb, var(--c) 40%, transparent);
+  }
+  .el-card.is-active { box-shadow: 0 0 0 2px var(--c), 0 0 36px color-mix(in srgb, var(--c) 60%, transparent); }
+  .el-card.dim { opacity: .12; filter: grayscale(.85); transform: scale(.93); }
+  .el-card.match { box-shadow: 0 0 0 2px var(--c), 0 0 26px color-mix(in srgb, var(--c) 55%, transparent); }
+  .el-card .num { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; opacity: .85; line-height: 1; position: relative; }
+  .el-card .sym {
+    font-family: 'Orbitron', sans-serif; font-weight: 700; line-height: 1;
+    font-size: clamp(15px, 1.45vw, 24px);
+    text-shadow: 0 0 14px color-mix(in srgb, var(--c) 85%, transparent);
+    position: relative;
+  }
+  .el-card .nm { font-size: 8.5px; line-height: 1.05; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; }
+  .el-card .ms { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; opacity: .65; line-height: 1; position: relative; }
+  .el-card .star { position: absolute; top: 4px; right: 5px; font-size: 7px; color: var(--c); filter: drop-shadow(0 0 4px var(--c)); }
+
+  .placeholder-card {
+    --c: #94a3b8;
+    border-radius: 10px; border: 1px dashed color-mix(in srgb, var(--c) 55%, transparent);
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: color-mix(in srgb, var(--c) 85%, white);
+    background: color-mix(in srgb, var(--c) 8%, transparent);
+  }
+
+  /* Hover-voorbeeld in het lege middengebied */
+  #preview { grid-column: 4 / 14; grid-row: 2 / 5; border-radius: 16px; position: relative; overflow: hidden; }
+  #preview .pv-sym { font-family: 'Orbitron', sans-serif; font-weight: 900; line-height: 1; }
+
+  /* Legenda */
+  .legend-chip { transition: all .25s ease; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 10%, transparent); }
+  .legend-chip:hover { background: color-mix(in srgb, var(--c) 22%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 40%, transparent); }
+  .legend-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 32%, transparent); box-shadow: 0 0 0 1px var(--c), 0 0 22px color-mix(in srgb, var(--c) 50%, transparent); }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+
+  /* ---------- Drawer (zijpaneel) ---------- */
+  #overlay { position: fixed; inset: 0; background: rgba(2, 4, 12, .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .45s ease; z-index: 40; }
+  #overlay.open { opacity: 1; pointer-events: auto; }
+  #drawer {
+    --c: #94a3b8;
+    position: fixed; top: 0; right: 0; height: 100%; width: min(600px, 100vw);
+    transform: translateX(105%);
+    transition: transform .6s cubic-bezier(.16,1,.3,1);
+    z-index: 50; overflow-y: auto; overscroll-behavior: contain;
+    background:
+      radial-gradient(600px 300px at 100% 0%, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%),
+      rgba(6, 9, 24, .9);
+    border-left: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+    backdrop-filter: blur(26px) saturate(150%);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    box-shadow: -30px 0 80px -20px color-mix(in srgb, var(--c) 35%, transparent);
+    scrollbar-width: thin; scrollbar-color: #3b3f6b transparent;
+  }
+  #drawer.open { transform: translateX(0); }
+  .drawer-reveal > * { animation: reveal .7s cubic-bezier(.2,.8,.2,1) both; }
+  .drawer-reveal > *:nth-child(2) { animation-delay: .06s; }
+  .drawer-reveal > *:nth-child(3) { animation-delay: .12s; }
+  .drawer-reveal > *:nth-child(4) { animation-delay: .18s; }
+  .drawer-reveal > *:nth-child(5) { animation-delay: .24s; }
+  .drawer-reveal > *:nth-child(6) { animation-delay: .30s; }
+  .drawer-reveal > *:nth-child(7) { animation-delay: .36s; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  .section-card { background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.07); border-radius: 18px; position: relative; overflow: hidden; }
+  .section-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(var(--c), transparent); }
+  .section-title { font-family: 'Orbitron', sans-serif; letter-spacing: .14em; font-size: 12px; text-transform: uppercase; color: color-mix(in srgb, var(--c) 80%, white); }
+  .tile { background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.06); border-radius: 12px; padding: 10px 12px; transition: border-color .25s, background .25s; }
+  .tile:hover { border-color: color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 7%, transparent); }
+  .tile .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .tile .v { font-size: 15px; font-weight: 600; margin-top: 2px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); background: color-mix(in srgb, var(--c) 10%, transparent); }
+  .nav-pill { font-size: 12px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); color: #cbd5ff; transition: all .2s; white-space: nowrap; }
+  .nav-pill:hover, .nav-pill:focus-visible { border-color: var(--c); color: #fff; background: color-mix(in srgb, var(--c) 15%, transparent); outline: none; }
+  .icon-btn { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); transition: all .2s; }
+  .icon-btn:hover, .icon-btn:focus-visible { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); outline: none; }
+
+  .spin { transform-box: view-box; transform-origin: 160px 160px; animation: spin linear infinite; }
+  .hud-rot { transform-box: view-box; animation: spin 40s linear infinite; }
+  .nucleus-pulse { transform-box: view-box; animation: pulse 3.2s ease-in-out infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+  .temp-track { height: 10px; border-radius: 999px; position: relative; background: linear-gradient(90deg, #1e3a8a, #0ea5e9 30%, #f59e0b 65%, #ef4444); opacity: .9; }
+  .temp-mark { position: absolute; top: -6px; width: 2px; height: 22px; background: #fff; border-radius: 2px; box-shadow: 0 0 8px #fff; }
+  .temp-mark span { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); font-size: 10px; white-space: nowrap; color: #cbd5ff; font-family: 'JetBrains Mono', monospace; }
+
+  input[type="search"]::-webkit-search-cancel-button { filter: invert(1); }
+  :focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+
+<body class="min-h-screen">
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="hud-grid" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-10">
+
+    <!-- ================= HEADER ================= -->
+    <header class="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-6 mb-6">
+      <div>
+        <p class="font-mono text-[11px] tracking-[.35em] text-sky-300/80 uppercase mb-2">◇ Interactieve atlas der materie</p>
+        <h1 class="font-display font-black text-3xl sm:text-5xl leading-tight title-gradient">PERIODIEK SYSTEEM</h1>
+        <p class="text-slate-400 mt-2 text-sm sm:text-base">der Elementen · <span id="statCount"></span> · klik op een element voor het volledige profiel</p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 w-full xl:w-auto">
+        <label class="relative flex-1 xl:w-80">
+          <span class="sr-only">Zoek een element</span>
+          <svg width="16" height="16" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" autocomplete="off" placeholder="Zoek op naam, symbool of nummer…"
+                 class="glass w-full rounded-xl pl-10 pr-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/60">
+        </label>
+        <button id="resetBtn" type="button" class="glass rounded-xl px-4 py-2.5 text-sm text-slate-300 hover:text-white hover:border-sky-400/50 transition">Reset filters</button>
+      </div>
+    </header>
+
+    <!-- ================= LEGENDA ================= -->
+    <nav id="legend" aria-label="Filter op chemische groep" class="flex flex-wrap gap-2 mb-6"></nav>
+
+    <!-- ================= TABEL ================= -->
+    <main class="glass rounded-3xl p-3 sm:p-5 relative">
+      <div class="table-scroller pb-2">
+        <div id="ptable" role="grid" aria-label="Periodiek systeem der elementen"></div>
+      </div>
+      <p class="mt-3 text-[11px] text-slate-500 flex flex-wrap gap-x-4 gap-y-1">
+        <span><span class="text-sky-300">◆</span> = uitgebreid geverifieerd profiel in de dataset</span>
+        <span>[ ] = massagetal van de meest stabiele isotoop</span>
+        <span>Toetsen: <kbd class="font-mono">Enter</kbd> openen · <kbd class="font-mono">← →</kbd> vorig/volgend · <kbd class="font-mono">Esc</kbd> sluiten</span>
+      </p>
+    </main>
+  </div>
+
+  <!-- ================= DRAWER ================= -->
+  <div id="overlay" aria-hidden="true"></div>
+  <aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" tabindex="-1"></aside>
+
+<script>
+/* ==========================================================================
+   1. CONFIGURATIE
+   ========================================================================== */
+const CATEGORIES = {
+  alkali:     { label: 'Alkalimetalen',       color: '#ff4d6d' },
+  earth:      { label: 'Aardalkalimetalen',   color: '#ff9f43' },
+  transition: { label: 'Overgangsmetalen',    color: '#fde047' },
+  post:       { label: 'Hoofdgroepmetalen',   color: '#4ade80' },
+  metalloid:  { label: 'Metalloïden',         color: '#2dd4bf' },
+  nonmetal:   { label: 'Niet-metalen',        color: '#38bdf8' },
+  halogen:    { label: 'Halogenen',           color: '#818cf8' },
+  noble:      { label: 'Edelgassen',          color: '#c084fc' },
+  lanthanide: { label: 'Lanthaniden',         color: '#f472b6' },
+  actinide:   { label: 'Actiniden',           color: '#fb7185' }
+};
+
+const ORIGIN_SOURCES = {
+  bigbang:   { label: 'Oerknal',                 icon: '✺', desc: 'Big Bang-nucleosynthese' },
+  cosmic:    { label: 'Kosmische straling',      icon: '☄', desc: 'Spallatie door kosmische straling' },
+  stellar:   { label: 'Kernfusie in sterren',    icon: '☀', desc: 'Fusie in de kern van sterren' },
+  supernova: { label: 'Supernova',               icon: '✹', desc: 'Explosieve nucleosynthese' },
+  sprocess:  { label: 's-proces',                icon: '◎', desc: 'Langzame neutronenvangst in reuzensterren (AGB)' },
+  rprocess:  { label: 'r-proces',                icon: '⚡', desc: 'Snelle neutronenvangst (supernova / neutronenster-botsing)' },
+  decay:     { label: 'Radioactief verval',      icon: '☢', desc: 'Ontstaat in vervalreeksen' },
+  synthetic: { label: 'Kunstmatig',              icon: '⚛', desc: 'Gemaakt in reactor of deeltjesversneller' }
+};
+
+/* ==========================================================================
+   2. DATA – alle 118 elementen (basisgegevens)
+   Massa = standaard atoommassa (u). Voor elementen zonder stabiele isotopen
+   wordt het massagetal van de meest stabiele isotoop getoond tussen [ ].
+   ========================================================================== */
+const ELEMENTS = [
+  { number: 1,   symbol: 'H',  name: 'Waterstof',      mass: 1.008,   category: 'nonmetal' },
+  { number: 2,   symbol: 'He', name: 'Helium',         mass: 4.0026,  category: 'noble' },
+  { number: 3,   symbol: 'Li', name: 'Lithium',        mass: 6.94,    category: 'alkali' },
+  { number: 4,   symbol: 'Be', name: 'Beryllium',      mass: 9.0122,  category: 'earth' },
+  { number: 5,   symbol: 'B',  name: 'Boor',           mass: 10.81,   category: 'metalloid' },
+  { number: 6,   symbol: 'C',  name: 'Koolstof',       mass: 12.011,  category: 'nonmetal' },
+  { number: 7,   symbol: 'N',  name: 'Stikstof',       mass: 14.007,  category: 'nonmetal' },
+  { number: 8,   symbol: 'O',  name: 'Zuurstof',       mass: 15.999,  category: 'nonmetal' },
+  { number: 9,   symbol: 'F',  name: 'Fluor',          mass: 18.998,  category: 'halogen' },
+  { number: 10,  symbol: 'Ne', name: 'Neon',           mass: 20.180,  category: 'noble' },
+  { number: 11,  symbol: 'Na', name: 'Natrium',        mass: 22.990,  category: 'alkali' },
+  { number: 12,  symbol: 'Mg', name: 'Magnesium',      mass: 24.305,  category: 'earth' },
+  { number: 13,  symbol: 'Al', name: 'Aluminium',      mass: 26.982,  category: 'post' },
+  { number: 14,  symbol: 'Si', name: 'Silicium',       mass: 28.085,  category: 'metalloid' },
+  { number: 15,  symbol: 'P',  name: 'Fosfor',         mass: 30.974,  category: 'nonmetal' },
+  { number: 16,  symbol: 'S',  name: 'Zwavel',         mass: 32.06,   category: 'nonmetal' },
+  { number: 17,  symbol: 'Cl', name: 'Chloor',         mass: 35.45,   category: 'halogen' },
+  { number: 18,  symbol: 'Ar', name: 'Argon',          mass: 39.948,  category: 'noble' },
+  { number: 19,  symbol: 'K',  name: 'Kalium',         mass: 39.098,  category: 'alkali' },
+  { number: 20,  symbol: 'Ca', name: 'Calcium',        mass: 40.078,  category: 'earth' },
+  { number: 21,  symbol: 'Sc', name: 'Scandium',       mass: 44.956,  category: 'transition' },
+  { number: 22,  symbol: 'Ti', name: 'Titaan',         mass: 47.867,  category: 'transition' },
+  { number: 23,  symbol: 'V',  name: 'Vanadium',       mass: 50.942,  category: 'transition' },
+  { number: 24,  symbol: 'Cr', name: 'Chroom',         mass: 51.996,  category: 'transition' },
+  { number: 25,  symbol: 'Mn', name: 'Mangaan',        mass: 54.938,  category: 'transition' },
+  { number: 26,  symbol: 'Fe', name: 'IJzer',          mass: 55.845,  category: 'transition' },
+  { number: 27,  symbol: 'Co', name: 'Kobalt',         mass: 58.933,  category: 'transition' },
+  { number: 28,  symbol: 'Ni', name: 'Nikkel',         mass: 58.693,  category: 'transition' },
+  { number: 29,  symbol: 'Cu', name: 'Koper',          mass: 63.546,  category: 'transition' },
+  { number: 30,  symbol: 'Zn', name: 'Zink',           mass: 65.38,   category: 'transition' },
+  { number: 31,  symbol: 'Ga', name: 'Gallium',        mass: 69.723,  category: 'post' },
+  { number: 32,  symbol: 'Ge', name: 'Germanium',      mass: 72.630,  category: 'metalloid' },
+  { number: 33,  symbol: 'As', name: 'Arseen',         mass: 74.922,  category: 'metalloid' },
+  { number: 34,  symbol: 'Se', name: 'Seleen',         mass: 78.971,  category: 'nonmetal' },
+  { number: 35,  symbol: 'Br', name: 'Broom',          mass: 79.904,  category: 'halogen' },
+  { number: 36,  symbol: 'Kr', name: 'Krypton',        mass: 83.798,  category: 'noble' },
+  { number: 37,  symbol: 'Rb', name: 'Rubidium',       mass: 85.468,  category: 'alkali' },
+  { number: 38,  symbol: 'Sr', name: 'Strontium',      mass: 87.62,   category: 'earth' },
+  { number: 39,  symbol: 'Y',  name: 'Yttrium',        mass: 88.906,  category: 'transition' },
+  { number: 40,  symbol: 'Zr', name: 'Zirkonium',      mass: 91.224,  category: 'transition' },
+  { number: 41,  symbol: 'Nb', name: 'Niobium',        mass: 92.906,  category: 'transition' },
+  { number: 42,  symbol: 'Mo', name: 'Molybdeen',      mass: 95.95,   category: 'transition' },
+  { number: 43,  symbol: 'Tc', name: 'Technetium',     mass: 98,      category: 'transition' },
+  { number: 44,  symbol: 'Ru', name: 'Ruthenium',      mass: 101.07,  category: 'transition' },
+  { number: 45,  symbol: 'Rh', name: 'Rodium',         mass: 102.91,  category: 'transition' },
+  { number: 46,  symbol: 'Pd', name: 'Palladium',      mass: 106.42,  category: 'transition' },
+  { number: 47,  symbol: 'Ag', name: 'Zilver',         mass: 107.87,  category: 'transition' },
+  { number: 48,  symbol: 'Cd', name: 'Cadmium',        mass: 112.41,  category: 'transition' },
+  { number: 49,  symbol: 'In', name: 'Indium',         mass: 114.82,  category: 'post' },
+  { number: 50,  symbol: 'Sn', name: 'Tin',            mass: 118.71,  category: 'post' },
+  { number: 51,  symbol: 'Sb', name: 'Antimoon',       mass: 121.76,  category: 'metalloid' },
+  { number: 52,  symbol: 'Te', name: 'Telluur',        mass: 127.60,  category: 'metalloid' },
+  { number: 53,  symbol: 'I',  name: 'Jood',           mass: 126.90,  category: 'halogen' },
+  { number: 54,  symbol: 'Xe', name: 'Xenon',          mass: 131.29,  category: 'noble' },
+  { number: 55,  symbol: 'Cs', name: 'Cesium',         mass: 132.91,  category: 'alkali' },
+  { number: 56,  symbol: 'Ba', name: 'Barium',         mass: 137.33,  category: 'earth' },
+  { number: 57,  symbol: 'La', name: 'Lanthaan',       mass: 138.91,  category: 'lanthanide' },
+  { number: 58,  symbol: 'Ce', name: 'Cerium',         mass: 140.12,  category: 'lanthanide' },
+  { number: 59,  symbol: 'Pr', name: 'Praseodymium',   mass: 140.91,  category: 'lanthanide' },
+  { number: 60,  symbol: 'Nd', name: 'Neodymium',      mass: 144.24,  category: 'lanthanide' },
+  { number: 61,  symbol: 'Pm', name: 'Promethium',     mass: 145,     category: 'lanthanide' },
+  { number: 62,  symbol: 'Sm', name: 'Samarium',       mass: 150.36,  category: 'lanthanide' },
+  { number: 63,  symbol: 'Eu', name: 'Europium',       mass: 151.96,  category: 'lanthanide' },
+  { number: 64,  symbol: 'Gd', name: 'Gadolinium',     mass: 157.25,  category: 'lanthanide' },
+  { number: 65,  symbol: 'Tb', name: 'Terbium',        mass: 158.93,  category: 'lanthanide' },
+  { number: 66,  symbol: 'Dy', name: 'Dysprosium',     mass: 162.50,  category: 'lanthanide' },
+  { number: 67,  symbol: 'Ho', name: 'Holmium',        mass: 164.93,  category: 'lanthanide' },
+  { number: 68,  symbol: 'Er', name: 'Erbium',         mass: 167.26,  category: 'lanthanide' },
+  { number: 69,  symbol: 'Tm', name: 'Thulium',        mass: 168.93,  category: 'lanthanide' },
+  { number: 70,  symbol: 'Yb', name: 'Ytterbium',      mass: 173.05,  category: 'lanthanide' },
+  { number: 71,  symbol: 'Lu', name: 'Lutetium',       mass: 174.97,  category: 'lanthanide' },
+  { number: 72,  symbol: 'Hf', name: 'Hafnium',        mass: 178.49,  category: 'transition' },
+  { number: 73,  symbol: 'Ta', name: 'Tantaal',        mass: 180.95,  category: 'transition' },
+  { number: 74,  symbol: 'W',  name: 'Wolfraam',       mass: 183.84,  category: 'transition' },
+  { number: 75,  symbol: 'Re', name: 'Renium',         mass: 186.21,  category: 'transition' },
+  { number: 76,  symbol: 'Os', name: 'Osmium',         mass: 190.23,  category: 'transition' },
+  { number: 77,  symbol: 'Ir', name: 'Iridium',        mass: 192.22,  category: 'transition' },
+  { number: 78,  symbol: 'Pt', name: 'Platina',        mass: 195.08,  category: 'transition' },
+  { number: 79,  symbol: 'Au', name: 'Goud',           mass: 196.97,  category: 'transition' },
+  { number: 80,  symbol: 'Hg', name: 'Kwik',           mass: 200.59,  category: 'transition' },
+  { number: 81,  symbol: 'Tl', name: 'Thallium',       mass: 204.38,  category: 'post' },
+  { number: 82,  symbol: 'Pb', name: 'Lood',           mass: 207.2,   category: 'post' },
+  { number: 83,  symbol: 'Bi', name: 'Bismut',         mass: 208.98,  category: 'post' },
+  { number: 84,  symbol: 'Po', name: 'Polonium',       mass: 209,     category: 'post' },
+  { number: 85,  symbol: 'At', name: 'Astaat',         mass: 210,     category: 'halogen' },
+  { number: 86,  symbol: 'Rn', name: 'Radon',          mass: 222,     category: 'noble' },
+  { number: 87,  symbol: 'Fr', name: 'Francium',       mass: 223,     category: 'alkali' },
+  { number: 88,  symbol: 'Ra', name: 'Radium',         mass: 226,     category: 'earth' },
+  { number: 89,  symbol: 'Ac', name: 'Actinium',       mass: 227,     category: 'actinide' },
+  { number: 90,  symbol: 'Th', name: 'Thorium',        mass: 232.04,  category: 'actinide' },
+  { number: 91,  symbol: 'Pa', name: 'Protactinium',   mass: 231.04,  category: 'actinide' },
+  { number: 92,  symbol: 'U',  name: 'Uraan',          mass: 238.03,  category: 'actinide' },
+  { number: 93,  symbol: 'Np', name: 'Neptunium',      mass: 237,     category: 'actinide' },
+  { number: 94,  symbol: 'Pu', name: 'Plutonium',      mass: 244,     category: 'actinide' },
+  { number: 95,  symbol: 'Am', name: 'Americium',      mass: 243,     category: 'actinide' },
+  { number: 96,  symbol: 'Cm', name: 'Curium',         mass: 247,     category: 'actinide' },
+  { number: 97,  symbol: 'Bk', name: 'Berkelium',      mass: 247,     category: 'actinide' },
+  { number: 98,  symbol: 'Cf', name: 'Californium',    mass: 251,     category: 'actinide' },
+  { number: 99,  symbol: 'Es', name: 'Einsteinium',    mass: 252,     category: 'actinide' },
+  { number: 100, symbol: 'Fm', name: 'Fermium',        mass: 257,     category: 'actinide' },
+  { number: 101, symbol: 'Md', name: 'Mendelevium',    mass: 258,     category: 'actinide' },
+  { number: 102, symbol: 'No', name: 'Nobelium',       mass: 259,     category: 'actinide' },
+  { number: 103, symbol: 'Lr', name: 'Lawrencium',     mass: 266,     category: 'actinide' },
+  { number: 104, symbol: 'Rf', name: 'Rutherfordium',  mass: 267,     category: 'transition' },
+  { number: 105, symbol: 'Db', name: 'Dubnium',        mass: 268,     category: 'transition' },
+  { number: 106, symbol: 'Sg', name: 'Seaborgium',     mass: 269,     category: 'transition' },
+  { number: 107, symbol: 'Bh', name: 'Bohrium',        mass: 270,     category: 'transition' },
+  { number: 108, symbol: 'Hs', name: 'Hassium',        mass: 269,     category: 'transition' },
+  { number: 109, symbol: 'Mt', name: 'Meitnerium',     mass: 278,     category: 'transition' },
+  { number: 110, symbol: 'Ds', name: 'Darmstadtium',   mass: 281,     category: 'transition' },
+  { number: 111, symbol: 'Rg', name: 'Roentgenium',    mass: 282,     category: 'transition' },
+  { number: 112, symbol: 'Cn', name: 'Copernicium',    mass: 285,     category: 'transition' },
+  { number: 113, symbol: 'Nh', name: 'Nihonium',       mass: 286,     category: 'post' },
+  { number: 114, symbol: 'Fl', name: 'Flerovium',      mass: 289,     category: 'post' },
+  { number: 115, symbol: 'Mc', name: 'Moscovium',      mass: 290,     category: 'post' },
+  { number: 116, symbol: 'Lv', name: 'Livermorium',    mass: 293,     category: 'post' },
+  { number: 117, symbol: 'Ts', name: 'Tennessine',     mass: 294,     category: 'halogen' },
+  { number: 118, symbol: 'Og', name: 'Oganesson',      mass: 294,     category: 'noble' }
+];
+
+/* ==========================================================================
+   3. DATA – uitgebreide profielen (eenvoudig uit te breiden: voeg een
+   object toe met het chemisch symbool als sleutel).
+   melt/boil in °C · mainA = massagetal van de meest voorkomende isotoop
+   ========================================================================== */
+const DETAILS = {
+  H: {
+    discoverer: 'Henry Cavendish', year: '1766',
+    melt: -259.16, boil: -252.88, mainA: 1,
+    isotopes: ['¹H – protium (≈99,98%)', '²H – deuterium (≈0,02%)', '³H – tritium (radioactief, t½ ≈ 12,3 jaar)'],
+    origin: { sources: ['bigbang'], text: 'Vrijwel alle waterstof is in de eerste minuten na de oerknal gevormd. Sterren verbruiken het als brandstof voor kernfusie.' },
+    nature: 'Meest voorkomende element in het heelal (≈ 74% van de gewone massa). Op aarde vooral gebonden in water (H₂O), aardgas, aardolie en alle organische stoffen.'
+  },
+  He: {
+    discoverer: 'Pierre Janssen & Norman Lockyer (zonnespectrum); geïsoleerd door William Ramsay', year: '1868 / 1895',
+    melt: null, meltNote: 'Stolt niet bij normale druk (pas vanaf ≈ 25 bar, ≈ −272,2 °C)', boil: -268.93, mainA: 4,
+    isotopes: ['³He (≈0,0002%)', '⁴He (≈99,9998%)'],
+    origin: { sources: ['bigbang', 'stellar'], text: 'Grotendeels gevormd tijdens de oerknal; daarnaast continu aangemaakt door waterstoffusie in sterren zoals onze zon.' },
+    nature: 'Tweede meest voorkomende element in het heelal (≈ 24%). Op aarde gewonnen uit aardgas, waarin het zich ophoopt door alfaverval van uranium en thorium.'
+  },
+  Li: {
+    discoverer: 'Johan August Arfwedson', year: '1817',
+    melt: 180.5, boil: 1342, mainA: 7,
+    isotopes: ['⁶Li (≈7,6%)', '⁷Li (≈92,4%)'],
+    origin: { sources: ['bigbang', 'cosmic'], text: 'Een klein deel ontstond bij de oerknal; daarnaast gevormd wanneer kosmische straling zwaardere kernen versplintert (spallatie) en in bepaalde sterren.' },
+    nature: 'In mineralen zoals spodumeen en lepidoliet en in zoutpekel van zoutvlakten. Belangrijke grondstof voor oplaadbare batterijen.'
+  },
+  C: {
+    discoverer: 'Bekend sinds de oudheid', year: 'Prehistorie',
+    melt: null, meltNote: 'Sublimeert bij ≈ 3642 °C (grafiet, 1 atm)', boil: null, boilNote: 'Sublimeert (geen vloeibare fase bij 1 atm)', sublime: 3642, mainA: 12,
+    isotopes: ['¹²C (≈98,9%)', '¹³C (≈1,1%)', '¹⁴C (radioactief, t½ ≈ 5730 jaar – C-14-datering)'],
+    origin: { sources: ['stellar'], text: 'Gevormd via het triple-alfaproces: drie heliumkernen fuseren tot koolstof in rode reuzen.' },
+    nature: 'Basis van al het leven. Komt voor als grafiet en diamant, in CO₂, kalksteen (carbonaten), steenkool, aardolie en aardgas.'
+  },
+  N: {
+    discoverer: 'Daniel Rutherford', year: '1772',
+    melt: -210.0, boil: -195.79, mainA: 14,
+    isotopes: ['¹⁴N (≈99,6%)', '¹⁵N (≈0,4%)'],
+    origin: { sources: ['stellar'], text: 'Vooral gevormd in de CNO-cyclus van sterren die zwaarder zijn dan de zon.' },
+    nature: 'Ongeveer 78% van de aardatmosfeer bestaat uit N₂. Bouwsteen van eiwitten en DNA, en essentieel in kunstmest.'
+  },
+  O: {
+    discoverer: 'Carl Wilhelm Scheele & Joseph Priestley', year: '1771–1774',
+    melt: -218.79, boil: -182.96, mainA: 16,
+    isotopes: ['¹⁶O (≈99,76%)', '¹⁷O (≈0,04%)', '¹⁸O (≈0,20%)'],
+    origin: { sources: ['stellar', 'supernova'], text: 'Gevormd door helium- en neonverbranding in zware sterren en via supernova-explosies in de ruimte verspreid.' },
+    nature: 'Ongeveer 21% van de atmosfeer en het meest voorkomende element in de aardkorst (gebonden in silicaten en oxiden) en in water.'
+  },
+  Ne: {
+    discoverer: 'William Ramsay & Morris Travers', year: '1898',
+    melt: -248.59, boil: -246.05, mainA: 20,
+    isotopes: ['²⁰Ne (≈90,5%)', '²¹Ne (≈0,3%)', '²²Ne (≈9,3%)'],
+    origin: { sources: ['stellar'], text: 'Gevormd bij koolstofverbranding in de kern van zware sterren.' },
+    nature: 'Spoorgas in de atmosfeer (≈ 18 ppm), gewonnen door gefractioneerde destillatie van vloeibare lucht. Bekend van neonverlichting.'
+  },
+  Na: {
+    discoverer: 'Humphry Davy', year: '1807',
+    melt: 97.79, boil: 882.9, mainA: 23,
+    isotopes: ['²³Na (100% – enige stabiele isotoop)', '²²Na (radioactief)', '²⁴Na (radioactief)'],
+    origin: { sources: ['stellar'], text: 'Gevormd bij koolstofverbranding in zware sterren.' },
+    nature: 'Komt nooit vrij voor. Wel als keukenzout (NaCl) in zeewater en steenzoutlagen, en in mineralen zoals veldspaat.'
+  },
+  Mg: {
+    discoverer: 'Joseph Black (herkend); geïsoleerd door Humphry Davy', year: '1755 / 1808',
+    melt: 650, boil: 1091, mainA: 24,
+    isotopes: ['²⁴Mg (≈79%)', '²⁵Mg (≈10%)', '²⁶Mg (≈11%)'],
+    origin: { sources: ['stellar', 'supernova'], text: 'Gevormd bij koolstof- en neonverbranding in zware sterren.' },
+    nature: 'In dolomiet, magnesiet en opgelost in zeewater. Centraal atoom in bladgroen (chlorofyl).'
+  },
+  Si: {
+    discoverer: 'Jöns Jacob Berzelius', year: '1824',
+    melt: 1414, boil: 3265, mainA: 28,
+    isotopes: ['²⁸Si (≈92,2%)', '²⁹Si (≈4,7%)', '³⁰Si (≈3,1%)'],
+    origin: { sources: ['stellar', 'supernova'], text: 'Gevormd bij zuurstofverbranding in zware sterren vlak voor een supernova.' },
+    nature: 'Tweede meest voorkomende element in de aardkorst (≈ 28%), in kwarts (zand) en silicaatmineralen. Basis van chips en zonnecellen.'
+  },
+  Cl: {
+    discoverer: 'Carl Wilhelm Scheele', year: '1774',
+    melt: -101.5, boil: -34.04, mainA: 35,
+    isotopes: ['³⁵Cl (≈75,8%)', '³⁷Cl (≈24,2%)'],
+    origin: { sources: ['stellar', 'supernova'], text: 'Gevormd bij zuurstofverbranding en explosieve nucleosynthese in supernova\'s.' },
+    nature: 'Als chloride opgelost in zeewater en in steenzout. Gebruikt voor waterdesinfectie en de productie van pvc.'
+  },
+  Ar: {
+    discoverer: 'Lord Rayleigh & William Ramsay', year: '1894',
+    melt: -189.34, boil: -185.85, mainA: 40,
+    isotopes: ['⁴⁰Ar (≈99,6%)', '³⁶Ar (≈0,33%)', '³⁸Ar (≈0,06%)'],
+    origin: { sources: ['stellar', 'decay'], text: 'In het heelal vooral ³⁶Ar uit zware sterren. Op aarde is bijna alle argon ⁴⁰Ar, ontstaan door verval van kalium-40.' },
+    nature: 'Ongeveer 0,93% van de atmosfeer. Veel gebruikt als beschermgas bij lassen en in gloeilampen.'
+  },
+  Fe: {
+    discoverer: 'Bekend sinds de oudheid', year: '± 3500 v.Chr.',
+    melt: 1538, boil: 2862, mainA: 56,
+    isotopes: ['⁵⁴Fe (≈5,8%)', '⁵⁶Fe (≈91,8%)', '⁵⁷Fe (≈2,1%)', '⁵⁸Fe (≈0,3%)'],
+    origin: { sources: ['stellar', 'supernova'], text: 'Eindpunt van kernfusie: siliciumverbranding in zware sterren. Veel ⁵⁶Fe ontstaat via het verval van nikkel-56 in supernova\'s.' },
+    nature: 'Vormt het grootste deel van de aardkern. In de korst als hematiet en magnetiet. Belangrijkste metaal voor staal.'
+  },
+  Cu: {
+    discoverer: 'Bekend sinds de oudheid', year: '± 9000 v.Chr.',
+    melt: 1084.62, boil: 2562, mainA: 63,
+    isotopes: ['⁶³Cu (≈69,2%)', '⁶⁵Cu (≈30,8%)'],
+    origin: { sources: ['sprocess', 'supernova'], text: 'Gevormd door neutronenvangst (s-proces) in zware sterren en in supernova\'s.' },
+    nature: 'Komt gedegen (puur) voor en in ertsen zoals chalcopyriet en malachiet.'
+  },
+  Ag: {
+    discoverer: 'Bekend sinds de oudheid', year: '± 3000 v.Chr.',
+    melt: 961.78, boil: 2162, mainA: 107,
+    isotopes: ['¹⁰⁷Ag (≈51,8%)', '¹⁰⁹Ag (≈48,2%)'],
+    origin: { sources: ['sprocess', 'rprocess'], text: 'Gevormd door zowel langzame (s-) als snelle (r-) neutronenvangst.' },
+    nature: 'Soms gedegen; meestal gewonnen als bijproduct van lood-, zink- en kopererts.'
+  },
+  Nd: {
+    discoverer: 'Carl Auer von Welsbach', year: '1885',
+    melt: 1024, boil: 3074, mainA: 142,
+    isotopes: ['¹⁴²Nd (≈27,2%)', '¹⁴³Nd', '¹⁴⁴Nd (zeer lang levend)', '¹⁴⁵Nd', '¹⁴⁶Nd', '¹⁴⁸Nd', '¹⁵⁰Nd'],
+    origin: { sources: ['sprocess', 'rprocess'], text: 'Gevormd door s- en r-proces neutronenvangst in sterren en stellaire explosies.' },
+    nature: 'Zeldzaam aardmetaal in monaziet en bastnäsiet. Essentieel voor sterke neodymiummagneten (elektromotoren, windturbines).'
+  },
+  Au: {
+    discoverer: 'Bekend sinds de oudheid', year: '± 4000 v.Chr.',
+    melt: 1064.18, boil: 2970, mainA: 197,
+    isotopes: ['¹⁹⁷Au (100% – enige stabiele isotoop)'],
+    origin: { sources: ['rprocess'], text: 'Vooral gevormd via het r-proces bij botsingen van neutronensterren (kilonova) en mogelijk bij zeldzame typen supernova\'s.' },
+    nature: 'Meestal gedegen in kwartsaders en in rivierafzettingen (placers).'
+  },
+  Hg: {
+    discoverer: 'Bekend sinds de oudheid', year: '± 1500 v.Chr.',
+    melt: -38.83, boil: 356.73, mainA: 202,
+    isotopes: ['¹⁹⁶Hg', '¹⁹⁸Hg', '¹⁹⁹Hg', '²⁰⁰Hg', '²⁰¹Hg', '²⁰²Hg (≈29,7% – meest voorkomend)', '²⁰⁴Hg'],
+    origin: { sources: ['sprocess', 'rprocess'], text: 'Gevormd door neutronenvangst, vooral via het s-proces in reuzensterren.' },
+    nature: 'Vooral als cinnaber (HgS). Het enige metaal dat vloeibaar is bij kamertemperatuur.'
+  },
+  U: {
+    discoverer: 'Martin Heinrich Klaproth; metaal geïsoleerd door Eugène-Melchior Péligot', year: '1789 / 1841',
+    melt: 1132.2, boil: 4131, mainA: 238,
+    isotopes: ['²³⁸U (≈99,27%)', '²³⁵U (≈0,72% – splijtbaar)', '²³⁴U (≈0,005%)'],
+    origin: { sources: ['rprocess'], text: 'Gevormd via het r-proces bij kilonova\'s en/of supernova\'s, miljarden jaren vóór het ontstaan van de aarde.' },
+    nature: 'In uraniniet (pekblende) en carnotiet. Brandstof voor kerncentrales.'
+  },
+  Og: {
+    discoverer: 'JINR Dubna (team van Joeri Oganesjan) & Lawrence Livermore National Laboratory', year: '2002 (erkend 2015)',
+    melt: null, meltNote: 'Onbekend – slechts enkele atomen gemaakt', boil: null, boilNote: 'Onbekend (voorspeld)', mainA: 294,
+    isotopes: ['²⁹⁴Og (t½ < 1 ms)'],
+    origin: { sources: ['synthetic'], text: 'Gemaakt in een deeltjesversneller door calcium-48-ionen op californium-249 te schieten.' },
+    nature: 'Komt niet in de natuur voor. Ondanks de plaats in groep 18 zijn de chemische eigenschappen alleen voorspeld.'
+  }
+};
+
+/* ==========================================================================
+   4. CHEMISCHE HULPFUNCTIES (afleidingen uit het atoomnummer)
+   ========================================================================== */
+const BRACKET_MASS = z => z === 43 || z === 61 || (z >= 84 && ![90, 91, 92].includes(z));
+const NOBLE_CORES = [2, 10, 18, 36, 54, 86];
+const AUFBAU_ORDER = ['1s','2s','2p','3s','3p','4s','3d','4p','5s','4d','5p','6s','4f','5d','6p','7s','5f','6d','7p'];
+const CAPACITY = { s: 2, p: 6, d: 10, f: 14 };
+const SHELL_NAMES = ['K', 'L', 'M', 'N', 'O', 'P', 'Q'];
+const L_ORDER = { s: 0, p: 1, d: 2, f: 3 };
+/* Bekende uitzonderingen op de Aufbau-regel (grondtoestand, valentiedeel) */
+const CONFIG_EXCEPTIONS = {
+  24: '3d5 4s1',  29: '3d10 4s1', 41: '4d4 5s1',  42: '4d5 5s1',  44: '4d7 5s1',
+  45: '4d8 5s1',  46: '4d10',     47: '4d10 5s1', 57: '5d1 6s2',  58: '4f1 5d1 6s2',
+  64: '4f7 5d1 6s2', 78: '4f14 5d9 6s1', 79: '4f14 5d10 6s1', 89: '6d1 7s2', 90: '6d2 7s2',
+  91: '5f2 6d1 7s2', 92: '5f3 6d1 7s2', 93: '5f4 6d1 7s2', 96: '5f7 6d1 7s2', 103: '5f14 7s2 7p1'
+};
+
+function aufbau(z) {
+  const out = []; let rest = z;
+  for (const orb of AUFBAU_ORDER) {
+    if (rest <= 0) break;
+    const n = Math.min(CAPACITY[orb[1]], rest);
+    out.push([orb, n]); rest -= n;
+  }
+  return out;
+}
+
+function electronConfig(z) {
+  const core = [...NOBLE_CORES].reverse().find(n => n < z) || 0;
+  const coreOrbs = core ? aufbau(core) : [];
+  const tail = CONFIG_EXCEPTIONS[z]
+    ? CONFIG_EXCEPTIONS[z].split(' ').map(t => [t.slice(0, 2), Number(t.slice(2))])
+    : aufbau(z).slice(coreOrbs.length);
+  const sortOrb = (a, b) => (+a[0][0] - +b[0][0]) || (L_ORDER[a[0][1]] - L_ORDER[b[0][1]]);
+  const full = coreOrbs.concat(tail);
+  const shells = [];
+  full.forEach(([orb, n]) => { const i = +orb[0] - 1; shells[i] = (shells[i] || 0) + n; });
+  const coreSym = core ? ELEMENTS[core - 1].symbol : '';
+  return {
+    shorthand: (coreSym ? `[${coreSym}] ` : '') + [...tail].sort(sortOrb).map(fmtOrb).join(' '),
+    full: [...full].sort(sortOrb).map(fmtOrb).join(' '),
+    shells: Array.from(shells, s => s || 0)
+  };
+}
+
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
+const toSup = n => String(n).split('').map(d => SUP[d]).join('');
+const fmtOrb = ([orb, n]) => orb + toSup(n);
+
+function position(z) {
+  if (z === 1) return { group: 1, period: 1 };
+  if (z === 2) return { group: 18, period: 1 };
+  if (z <= 18) { const p = z <= 10 ? 2 : 3, i = z - (p === 2 ? 3 : 11); return { group: i < 2 ? i + 1 : i + 11, period: p }; }
+  if (z <= 54) { const p = z <= 36 ? 4 : 5; return { group: z - (p === 4 ? 18 : 36), period: p }; }
+  const p = z <= 86 ? 6 : 7, base = p === 6 ? 54 : 86, i = z - base;
+  if (i <= 2) return { group: i, period: p };
+  if (i <= 17) return { group: null, period: p, fblock: true }; // La–Lu / Ac–Lr
+  return { group: i - 14, period: p };
+}
+
+function gridCell(z) {
+  const pos = position(z);
+  if (pos.fblock) return { col: 4 + (z - (pos.period === 6 ? 57 : 89)), row: pos.period === 6 ? 10 : 11 };
+  return { col: pos.group + 1, row: pos.period + 1 };
+}
+
+function blockOf(el, pos) {
+  if (el.category === 'lanthanide' || el.category === 'actinide') return 'f';
+  if (el.number === 2 || pos.group <= 2) return 's';
+  if (pos.group <= 12) return 'd';
+  return 'p';
+}
+
+const GASES = [1, 2, 7, 8, 9, 10, 17, 18, 36, 54, 86];
+const LIQUIDS = [35, 80];
+function phaseOf(z) {
+  if (z >= 100) return { key: 'unknown', label: 'Onbekend', note: 'Nooit in zichtbare hoeveelheid gemaakt', icon: '?' };
+  if (GASES.includes(z))   return { key: 'gas',    label: 'Gas',       note: 'bij 20 °C en 1 atm', icon: '≋' };
+  if (LIQUIDS.includes(z)) return { key: 'liquid', label: 'Vloeibaar', note: 'bij 20 °C en 1 atm', icon: '💧' };
+  return { key: 'solid', label: 'Vast', note: 'bij 20 °C en 1 atm', icon: '◼' };
+}
+
+function genericOrigin(z) {
+  if (z === 43 || z === 61) return { sources: ['synthetic', 'decay'], text: 'Heeft geen stabiele isotopen. Op aarde vrijwel alleen kunstmatig gemaakt (o.a. in kernreactoren); minieme sporen ontstaan door spontane splijting van uranium.' };
+  if (z <= 2)  return { sources: ['bigbang'], text: 'Gevormd tijdens de oerknal.' };
+  if (z <= 5)  return { sources: ['cosmic'], text: 'Vooral gevormd wanneer kosmische straling zwaardere kernen versplintert (spallatie).' };
+  if (z <= 8)  return { sources: ['stellar'], text: 'Gevormd door heliumverbranding en de CNO-cyclus in sterren.' };
+  if (z <= 20) return { sources: ['stellar', 'supernova'], text: 'Gevormd door koolstof-, neon- en zuurstofverbranding in zware sterren.' };
+  if (z <= 28) return { sources: ['stellar', 'supernova'], text: 'Gevormd bij siliciumverbranding en in supernova-explosies (rond de ijzerpiek).' };
+  if (z <= 83) return { sources: ['sprocess', 'rprocess'], text: 'Zwaarder dan ijzer: gevormd door neutronenvangst – het s-proces in reuzensterren en het r-proces bij supernova\'s en neutronenster-botsingen.' };
+  if (z <= 89 || z === 91) return { sources: ['decay'], text: 'Kortlevend. Op aarde alleen aanwezig als tussenproduct in de vervalreeksen van uranium en thorium.' };
+  if (z === 90 || z === 92) return { sources: ['rprocess'], text: 'Oeroud element, gevormd via het r-proces vóór het ontstaan van het zonnestelsel.' };
+  if (z <= 94) return { sources: ['synthetic'], text: 'Vooral kunstmatig gemaakt in kernreactoren; uiterst kleine sporen komen voor in uraniumerts.' };
+  return { sources: ['synthetic'], text: 'Uitsluitend kunstmatig gemaakt in kernreactoren of deeltjesversnellers.' };
+}
+
+const GENERIC_NATURE = {
+  alkali:     'Zeer reactief: komt in de natuur alleen gebonden voor, vooral in zouten, mineralen en opgelost in zeewater.',
+  earth:      'Reactief metaal; komt gebonden voor in mineralen zoals carbonaten, sulfaten en silicaten.',
+  transition: 'Komt meestal voor in ertsen (oxiden, sulfiden); sommige edele metalen ook gedegen (puur).',
+  post:       'Komt vooral voor in sulfide- en oxide-ertsen, vaak samen met andere metalen.',
+  metalloid:  'Komt gebonden voor in mineralen; heeft eigenschappen tussen metalen en niet-metalen in.',
+  nonmetal:   'Komt voor in mineralen, de atmosfeer en/of in levende organismen.',
+  halogen:    'Te reactief om vrij voor te komen; vooral als halogenide-zouten in zeewater en mineralen.',
+  noble:      'Inert gas; komt in kleine hoeveelheden voor in de atmosfeer of ontstaat bij radioactief verval.',
+  lanthanide: 'Zeldzaam aardmetaal; komt samen met verwante elementen voor in mineralen zoals monaziet en bastnäsiet.',
+  actinide:   'Radioactief; alleen thorium en uranium komen in betekenisvolle hoeveelheden in de natuur voor.'
+};
+
+/* Bundelt alle afgeleide + gedetailleerde info tot één profiel */
+function buildProfile(el) {
+  const pos = position(el.number);
+  const cfg = electronConfig(el.number);
+  const det = DETAILS[el.symbol] || null;
+  const origin = det ? det.origin : genericOrigin(el.number);
+  const synthetic = origin.sources.includes('synthetic') && el.number > 94;
+  const mainA = det ? det.mainA : Math.round(el.mass);
+  return {
+    ...el, pos, cfg, det, origin,
+    block: blockOf(el, pos),
+    phase: phaseOf(el.number),
+    protons: el.number, electrons: el.number,
+    neutrons: mainA - el.number, mainA, neutronsExact: !!det,
+    nature: det ? det.nature
+      : synthetic ? (el.number >= 104 ? 'Komt niet in de natuur voor. Slechts enkele atomen gemaakt; eigenschappen grotendeels voorspeld.' : 'Komt niet in de natuur voor; alleen in laboratoria of kernreactoren gemaakt.')
+      : GENERIC_NATURE[el.category],
+    color: CATEGORIES[el.category].color
+  };
+}
+
+/* ==========================================================================
+   5. FORMATTERING
+   ========================================================================== */
+const nf = (v, d = 4) => Number(v).toLocaleString('nl-NL', { maximumFractionDigits: d });
+const formatMass = (el, short = false) => BRACKET_MASS(el.number) ? `[${el.mass}]` : nf(el.mass, short ? 3 : 4);
+const formatTemp = c => c == null ? '—' : `${nf(c, 2)} °C <span class="text-slate-400 font-normal text-xs">(${nf(c + 273.15, 2)} K)</span>`;
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+/* Deterministische pseudo-random generator (zelfde element = zelfde kunstwerk) */
+function rng(seed) {
+  let t = seed * 9301 + 49297;
+  return () => { t |= 0; t = (t + 0x6D2B79F5) | 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
+}
+
+/* ==========================================================================
+   6. SVG-GENERATOREN
+   ========================================================================== */
+/* Hero-illustratie: generatief "kwantum"-kunstwerk per element */
+function heroSVG(p) {
+  const W = 600, H = 300, cx = 410, cy = 150, c = p.color, rand = rng(p.number);
+  const shells = p.cfg.shells, n = shells.length;
+  let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full" aria-hidden="true">
+  <defs>
+    <linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05071a"/><stop offset="1" stop-color="${c}" stop-opacity=".22"/></linearGradient>
+    <radialGradient id="hglow" cx="${cx / W}" cy="${cy / H}" r=".5"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset=".45" stop-color="${c}" stop-opacity=".12"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="hnuc"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+    <filter id="hblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <pattern id="hhex" width="28" height="48.5" patternUnits="userSpaceOnUse" patternTransform="scale(.8)">
+      <path d="M14 0 L28 8 L28 24 L14 32 L0 24 L0 8 Z M14 32 L14 48.5" fill="none" stroke="${c}" stroke-opacity=".10" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="${W}" height="${H}" fill="url(#hbg)"/>
+  <rect width="${W}" height="${H}" fill="url(#hhex)"/>
+  <rect width="${W}" height="${H}" fill="url(#hglow)"/>`;
+
+  // perspectief-vloer (HUD)
+  for (let i = 0; i <= 12; i++) s += `<line x1="${cx}" y1="${H * .62}" x2="${-200 + i * 85}" y2="${H}" stroke="${c}" stroke-opacity=".10"/>`;
+  for (let i = 1; i <= 5; i++) { const y = H * .62 + Math.pow(i / 5, 1.8) * H * .38; s += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${c}" stroke-opacity="${.04 + i * .02}"/>`; }
+
+  // sterren
+  for (let i = 0; i < 70; i++) {
+    const x = rand() * W, y = rand() * H * .65, r = rand() * 1.3 + .3, o = rand() * .7 + .2;
+    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${o.toFixed(2)}">${i % 4 === 0 ? `<animate attributeName="opacity" values="${o.toFixed(2)};.05;${o.toFixed(2)}" dur="${(2 + rand() * 4).toFixed(1)}s" repeatCount="indefinite"/>` : ''}</circle>`;
+  }
+
+  // HUD-ringen
+  s += `<g class="hud-rot" style="transform-origin:${cx}px ${cy}px">
+    <circle cx="${cx}" cy="${cy}" r="135" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 10"/>
+    <circle cx="${cx}" cy="${cy}" r="145" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="2" stroke-dasharray="60 30 10 30"/>
+  </g>`;
+
+  // elektronenbanen (één ellips per schil)
+  const maxRx = 125, minRx = n > 1 ? 48 : 90;
+  shells.forEach((count, i) => {
+    const rx = n > 1 ? minRx + i * (maxRx - minRx) / (n - 1) : minRx;
+    const ry = rx * .34, angle = (i * 180 / n + rand() * 25 - 12).toFixed(1);
+    const d = `M ${cx - rx} ${cy} a ${rx} ${ry} 0 1 0 ${2 * rx} 0 a ${rx} ${ry} 0 1 0 ${-2 * rx} 0`;
+    const dur = (2.2 + i * 0.9 + rand()).toFixed(2);
+    s += `<g transform="rotate(${angle} ${cx} ${cy})">
+      <path d="${d}" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="1"/>
+      <path d="${d}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3" filter="url(#hblur)"/>
+      <circle r="7" fill="${c}" opacity=".55" filter="url(#hblur)"><animateMotion dur="${dur}s" repeatCount="indefinite" path="${d}"/></circle>
+      <circle r="3" fill="#fff"><animateMotion dur="${dur}s" repeatCount="indefinite" path="${d}"/></circle>
+    </g>`;
+  });
+
+  // kern (zonnebloem-patroon van protonen + neutronen)
+  const A = Math.max(1, p.mainA), count = Math.min(A, 56), spread = 24 / Math.sqrt(count);
+  s += `<circle cx="${cx}" cy="${cy}" r="46" fill="url(#hnuc)" opacity=".7"/><g class="nucleus-pulse" style="transform-origin:${cx}px ${cy}px">`;
+  for (let k = 0; k < count; k++) {
+    const r = spread * Math.sqrt(k + .5), a = k * 2.39996;
+    const isProton = Math.floor((k + 1) * p.number / A) > Math.floor(k * p.number / A);
+    s += `<circle cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(cy + r * Math.sin(a)).toFixed(1)}" r="${Math.max(2.2, spread * .62).toFixed(2)}" fill="${isProton ? c : '#cbd5e1'}" stroke="#fff" stroke-opacity=".35" stroke-width=".6"/>`;
+  }
+  s += `</g></svg>`;
+  return s;
+}
+
+/* Bohr-model met concentrische schillen */
+function bohrSVG(p) {
+  const shells = p.cfg.shells, n = shells.length, c = p.color, C = 160;
+  const minR = 42, maxR = 148, step = n > 1 ? (maxR - minR) / (n - 1) : 0;
+  let s = `<svg viewBox="0 0 320 320" class="w-full max-w-[320px] h-auto mx-auto" role="img" aria-label="Bohr-model van ${esc(p.name)}: ${n} schillen met ${shells.join(', ')} elektronen">
+  <defs>
+    <radialGradient id="bnuc"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".2"/></radialGradient>
+    <filter id="bglow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>`;
+  shells.forEach((count, i) => {
+    const r = n > 1 ? minR + i * step : 80;
+    const er = count > 18 ? 2.6 : count > 8 ? 3.4 : 4.4;
+    s += `<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-dasharray="1 5" stroke-linecap="round"/>
+          <circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="${c}" stroke-opacity=".08" stroke-width="6"/>
+          <g class="spin" style="animation-duration:${(10 + i * 6)}s;animation-direction:${i % 2 ? 'reverse' : 'normal'}">`;
+    for (let j = 0; j < count; j++) {
+      const a = (2 * Math.PI * j) / count - Math.PI / 2;
+      s += `<circle cx="${(C + r * Math.cos(a)).toFixed(2)}" cy="${(C + r * Math.sin(a)).toFixed(2)}" r="${er}" fill="${c}" stroke="#fff" stroke-width=".8" filter="url(#bglow)"/>`;
+    }
+    s += `</g>`;
+  });
+  s += `<circle cx="${C}" cy="${C}" r="26" fill="url(#bnuc)" filter="url(#bglow)" class="nucleus-pulse" style="transform-origin:${C}px ${C}px"/>
+        <text x="${C}" y="${C + 5}" text-anchor="middle" font-family="Orbitron" font-weight="700" font-size="15" fill="#05071a">${esc(p.symbol)}</text></svg>`;
+  return s;
+}
+
+/* Temperatuurbalk (0 K – 4500 K) met smelt-/kookpunt en kamertemperatuur */
+function tempBar(p) {
+  const d = p.det; if (!d) return '';
+  const marks = [];
+  if (d.melt != null) marks.push({ c: d.melt, label: 'smelt' });
+  if (d.boil != null) marks.push({ c: d.boil, label: 'kook' });
+  if (d.sublime != null) marks.push({ c: d.sublime, label: 'sublimatie' });
+  if (!marks.length) return '';
+  marks.push({ c: 20, label: '20 °C', room: true });
+  const pct = c => Math.min(100, Math.max(0, (c + 273.15) / 4500 * 100));
+  return `<div class="mt-4">
+    <div class="flex justify-between text-[10px] text-slate-500 font-mono mb-2"><span>0 K</span><span>Temperatuurschaal</span><span>4500 K</span></div>
+    <div class="temp-track">${marks.map(m => `<div class="temp-mark" style="left:${pct(m.c)}%;${m.room ? 'background:#94a3b8;box-shadow:none;height:14px;top:-2px' : ''}"><span${m.room ? ' style="top:-16px;color:#64748b"' : ''}>${m.label}</span></div>`).join('')}</div>
+    <div class="h-6"></div></div>`;
+}
+
+/* ==========================================================================
+   7. RENDERING – grid, legenda, preview
+   ========================================================================== */
+const state = { filter: null, query: '', current: null, lastFocus: null };
+const $ = (sel, root = document) => root.querySelector(sel);
+const PROFILES = ELEMENTS.map(buildProfile);
+
+function renderLegend() {
+  const nav = $('#legend');
+  nav.innerHTML = Object.entries(CATEGORIES).map(([key, cat]) => `
+    <button type="button" class="legend-chip rounded-full px-3 py-1.5 text-xs text-slate-200 flex items-center gap-2" style="--c:${cat.color}" data-cat="${key}" aria-pressed="false">
+      <span class="legend-dot"></span>${cat.label}
+    </button>`).join('');
+  nav.addEventListener('click', e => {
+    const btn = e.target.closest('[data-cat]'); if (!btn) return;
+    state.filter = state.filter === btn.dataset.cat ? null : btn.dataset.cat;
+    nav.querySelectorAll('[data-cat]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === state.filter)));
+    applyFilters();
+  });
+}
+
+function renderGrid() {
+  const grid = $('#ptable');
+  const parts = [];
+  for (let g = 1; g <= 18; g++) parts.push(`<div class="grp-label" style="grid-column:${g + 1};grid-row:1">${g}</div>`);
+  for (let p = 1; p <= 7; p++) parts.push(`<div class="per-label" style="grid-column:1;grid-row:${p + 1}">${p}</div>`);
+  parts.push(`<div class="row-label" style="grid-column:1 / 4;grid-row:10">Lanthaniden</div>`);
+  parts.push(`<div class="row-label" style="grid-column:1 / 4;grid-row:11">Actiniden</div>`);
+  parts.push(`<div class="placeholder-card" style="--c:${CATEGORIES.lanthanide.color};grid-column:4;grid-row:7"><span>57–71</span><span class="opacity-70">La–Lu</span></div>`);
+  parts.push(`<div class="placeholder-card" style="--c:${CATEGORIES.actinide.color};grid-column:4;grid-row:8"><span>89–103</span><span class="opacity-70">Ac–Lr</span></div>`);
+  parts.push(`<div id="preview" class="glass" aria-live="polite"></div>`);
+
+  PROFILES.forEach(p => {
+    const cell = gridCell(p.number);
+    parts.push(`<button type="button" class="el-card" data-z="${p.number}"
+      style="--c:${p.color};grid-column:${cell.col};grid-row:${cell.row};animation-delay:${p.number * 7}ms"
+      aria-label="${esc(p.name)}, atoomnummer ${p.number}, ${CATEGORIES[p.category].label}">
+      <span class="num">${p.number}</span>${p.det ? '<span class="star" aria-hidden="true">◆</span>' : ''}
+      <span class="sym">${p.symbol}</span>
+      <span><span class="nm block">${esc(p.name)}</span><span class="ms block">${formatMass(p, true)}</span></span>
+    </button>`);
+  });
+  grid.innerHTML = parts.join('');
+
+  grid.addEventListener('animationend', e => { if (e.target.classList.contains('el-card') && e.animationName === 'cardIn') e.target.style.animation = 'none'; });
+  grid.addEventListener('click', e => { const card = e.target.closest('.el-card'); if (card) openDrawer(+card.dataset.z); });
+  grid.addEventListener('mousemove', e => {
+    const card = e.target.closest('.el-card'); if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
+  const hoverHandler = e => { const card = e.target.closest('.el-card'); if (card) renderPreview(PROFILES[+card.dataset.z - 1]); };
+  grid.addEventListener('mouseover', hoverHandler);
+  grid.addEventListener('focusin', hoverHandler);
+}
+
+function renderPreview(p) {
+  const box = $('#preview');
+  if (!p) {
+    box.style.setProperty('--c', '#7dd3fc');
+    box.innerHTML = `<div class="h-full flex flex-col justify-center px-6 py-4">
+      <p class="font-display text-sm tracking-[.3em] text-sky-300/90">SCAN MODUS</p>
+      <p class="text-slate-300 text-sm mt-2 max-w-md">Beweeg over een element voor een snelle scan. Klik voor het volledige profiel met kernopbouw, elektronenschillen, eigenschappen en kosmische oorsprong.</p>
+      <p class="text-slate-500 text-xs mt-3">Rijen = <b class="text-slate-300">periodes</b> (aantal schillen) · kolommen = <b class="text-slate-300">groepen</b> (vergelijkbare eigenschappen)</p></div>`;
+    return;
+  }
+  box.style.setProperty('--c', p.color);
+  box.innerHTML = `
+    <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(400px 200px at 0% 50%, ${p.color}33, transparent 70%)"></div>
+    <div class="relative h-full flex items-center gap-5 px-5 py-3">
+      <div class="shrink-0 w-[112px] h-[112px] rounded-2xl flex flex-col items-center justify-center border" style="border-color:${p.color}88;background:linear-gradient(145deg,${p.color}40,transparent);box-shadow:0 0 30px ${p.color}55">
+        <span class="font-mono text-xs opacity-80">${p.number}</span>
+        <span class="pv-sym text-5xl" style="text-shadow:0 0 20px ${p.color}">${p.symbol}</span>
+        <span class="font-mono text-[10px] opacity-70">${formatMass(p)}</span>
+      </div>
+      <div class="min-w-0">
+        <p class="font-display text-xl sm:text-2xl font-bold truncate">${esc(p.name)}</p>
+        <p class="text-xs mt-0.5" style="color:${p.color}">${CATEGORIES[p.category].label} · ${p.phase.label}</p>
+        <p class="font-mono text-xs text-slate-300 mt-2 truncate">${p.cfg.shorthand}</p>
+        <p class="font-mono text-[11px] text-slate-400 mt-1">Schillen: ${p.cfg.shells.join(' · ')}</p>
+        <p class="text-[11px] text-slate-500 mt-2">${ORIGIN_SOURCES[p.origin.sources[0]].icon} ${ORIGIN_SOURCES[p.origin.sources[0]].label}</p>
+      </div>
+    </div>`;
+}
+
+function applyFilters() {
+  const q = state.query.trim().toLowerCase();
+  document.querySelectorAll('.el-card').forEach(card => {
+    const p = PROFILES[+card.dataset.z - 1];
+    const catOk = !state.filter || p.category === state.filter;
+    const qOk = !q || p.name.toLowerCase().includes(q) || p.symbol.toLowerCase() === q || p.symbol.toLowerCase().startsWith(q) || String(p.number) === q;
+    card.classList.toggle('dim', !(catOk && qOk));
+    card.classList.toggle('match', !!q && catOk && qOk);
+  });
+}
+
+/* ==========================================================================
+   8. DRAWER – detailpaneel
+   ========================================================================== */
+const tile = (k, v, extra = '') => `<div class="tile ${extra}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+function drawerHTML(p) {
+  const cat = CATEGORIES[p.category], d = p.det;
+  const unknown = '<span class="text-slate-500 font-normal">Niet in dataset</span>';
+
+  return `
+  <div class="drawer-reveal">
+    <!-- Topbalk -->
+    <div class="sticky top-0 z-20 flex items-center justify-between gap-2 px-4 sm:px-6 py-3 border-b border-white/5" style="background:rgba(6,9,24,.78);backdrop-filter:blur(16px)">
+      <span class="chip text-slate-100"><span class="legend-dot" style="--c:${p.color}"></span>${cat.label}</span>
+      <div class="flex items-center gap-2">
+        <button type="button" class="icon-btn" data-nav="-1" aria-label="Vorig element" ${p.number === 1 ? 'disabled style="opacity:.3"' : ''}>‹</button>
+        <button type="button" class="icon-btn" data-nav="1" aria-label="Volgend element" ${p.number === 118 ? 'disabled style="opacity:.3"' : ''}>›</button>
+        <button type="button" class="icon-btn" data-close aria-label="Sluiten">✕</button>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="relative h-[260px] sm:h-[300px] overflow-hidden">
+      ${heroSVG(p)}
+      <div class="absolute inset-0" style="background:linear-gradient(90deg, rgba(5,7,26,.85) 0%, rgba(5,7,26,.2) 55%, transparent), linear-gradient(0deg, rgba(6,9,24,1) 0%, transparent 35%)"></div>
+      <div class="absolute left-5 sm:left-7 bottom-6">
+        <p class="font-mono text-sm" style="color:${p.color}">#${String(p.number).padStart(3, '0')}</p>
+        <p class="font-display font-black text-7xl sm:text-8xl leading-none" style="text-shadow:0 0 40px ${p.color}, 0 0 80px ${p.color}66">${p.symbol}</p>
+        <h2 id="drawerTitle" class="font-display text-2xl sm:text-3xl font-bold mt-1">${esc(p.name)}</h2>
+        <p class="font-mono text-xs text-slate-400 mt-1">${formatMass(p)} u · ${p.phase.label} · ${p.block}-blok</p>
+      </div>
+    </div>
+
+    <!-- Snelnavigatie -->
+    <div class="flex gap-2 px-4 sm:px-6 py-3 overflow-x-auto">
+      ${['Basis', 'Structuur', 'Eigenschappen', 'Oorsprong'].map(t => `<button type="button" class="nav-pill" data-jump="sec-${t.toLowerCase()}">${t}</button>`).join('')}
+    </div>
+
+    <!-- BASIS -->
+    <section id="sec-basis" class="section-card mx-4 sm:mx-6 mb-4 p-4 sm:p-5">
+      <h3 class="section-title mb-3">◇ Basis</h3>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        ${tile('Atoomnummer', p.number)}
+        ${tile('Symbool', `<span class="font-display">${p.symbol}</span>`)}
+        ${tile('Naam', esc(p.name))}
+        ${tile('Atoommassa', `${formatMass(p)} <span class="text-xs text-slate-400 font-normal">u</span>`)}
+        ${tile('Categorie', `<span style="color:${p.color}">${cat.label}</span>`)}
+        ${tile('Ontdekt', d ? esc(d.year) : unknown)}
+        ${tile('Ontdekker', d ? esc(d.discoverer) : unknown, 'col-span-2 sm:col-span-3')}
+      </div>
+    </section>
+
+    <!-- STRUCTUUR -->
+    <section id="sec-structuur" class="section-card mx-4 sm:mx-6 mb-4 p-4 sm:p-5">
+      <h3 class="section-title mb-3">◇ Structuur</h3>
+      <div class="grid sm:grid-cols-[1fr_1fr] gap-4 items-center">
+        <div class="relative rounded-2xl p-2" style="background:radial-gradient(circle, ${p.color}1f, transparent 70%)">${bohrSVG(p)}</div>
+        <div class="grid grid-cols-2 gap-2">
+          ${tile('Protonen', `<span style="color:${p.color}">${p.protons}</span>`)}
+          ${tile('Elektronen', p.electrons)}
+          ${tile(p.neutronsExact ? `Neutronen (${toSup(p.mainA)}${p.symbol})` : 'Neutronen ≈', p.neutrons)}
+          ${tile('Schillen', p.cfg.shells.length)}
+          ${tile('Groep', p.pos.group ?? `<span class="text-sm">${p.category === 'lanthanide' ? 'Lanthaniden (3)' : 'Actiniden (3)'}</span>`)}
+          ${tile('Periode', p.pos.period)}
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-4">
+        ${p.cfg.shells.map((e, i) => `<span class="chip font-mono text-slate-100"><b style="color:${p.color}">${SHELL_NAMES[i]}</b> ${e}</span>`).join('')}
+      </div>
+      <div class="grid gap-2 mt-3">
+        ${tile('Elektronenconfiguratie (kort)', `<span class="font-mono text-sm break-words">${p.cfg.shorthand}</span>`)}
+        ${tile('Volledige configuratie', `<span class="font-mono text-xs break-words text-slate-300">${p.cfg.full}</span>`)}
+      </div>
+      ${p.neutronsExact ? '' : '<p class="text-[11px] text-slate-500 mt-2">Neutronen ≈ afgeronde atoommassa − atoomnummer (benadering).</p>'}
+    </section>
+
+    <!-- EIGENSCHAPPEN -->
+    <section id="sec-eigenschappen" class="section-card mx-4 sm:mx-6 mb-4 p-4 sm:p-5">
+      <h3 class="section-title mb-3">◇ Eigenschappen</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        ${tile('Aggregatietoestand', `<span class="mr-1">${p.phase.icon}</span>${p.phase.label}<div class="text-[11px] text-slate-400 font-normal">${p.phase.note}</div>`)}
+        ${tile('Smeltpunt', d ? (d.melt != null ? formatTemp(d.melt) : `<span class="text-sm font-normal">${esc(d.meltNote || '—')}</span>`) : unknown)}
+        ${tile('Kookpunt', d ? (d.boil != null ? formatTemp(d.boil) : `<span class="text-sm font-normal">${esc(d.boilNote || '—')}</span>`) : unknown)}
+      </div>
+      ${tempBar(p)}
+      <div class="mt-3">
+        <p class="tile k !p-0 !bg-transparent !border-0 mb-2">Isotopen</p>
+        <div class="flex flex-wrap gap-2">
+          ${d ? d.isotopes.map(i => `<span class="chip text-slate-100">${esc(i)}</span>`).join('') : `<span class="text-sm text-slate-500">Nog niet opgenomen – voeg toe in <code class="font-mono text-slate-400">DETAILS.${p.symbol}</code></span>`}
+        </div>
+      </div>
+    </section>
+
+    <!-- OORSPRONG -->
+    <section id="sec-oorsprong" class="section-card mx-4 sm:mx-6 mb-4 p-4 sm:p-5">
+      <h3 class="section-title mb-3">◇ Oorsprong &amp; Natuur</h3>
+      <div class="flex flex-wrap gap-2 mb-3">
+        ${p.origin.sources.map(k => `<span class="chip text-slate-100" title="${ORIGIN_SOURCES[k].desc}"><span style="color:${p.color}">${ORIGIN_SOURCES[k].icon}</span>${ORIGIN_SOURCES[k].label}</span>`).join('')}
+      </div>
+      <div class="grid gap-2">
+        ${tile('Hoe is het gevormd?', `<span class="text-sm font-normal leading-relaxed text-slate-200">${esc(p.origin.text)}</span>`)}
+        ${tile('Waar komt het voor?', `<span class="text-sm font-normal leading-relaxed text-slate-200">${esc(p.nature)}</span>`)}
+      </div>
+      ${d ? '' : '<p class="text-[11px] text-amber-300/80 mt-2">Algemene beschrijving afgeleid van de groep en het atoomnummer – geen elementspecifiek profiel.</p>'}
+    </section>
+
+    <p class="px-6 pb-8 text-[11px] text-slate-500">${d ? '◆ Uitgebreid profiel' : 'Basisprofiel'} · gebruik ← → om te bladeren · Esc om te sluiten</p>
+  </div>`;
+}
+
+function openDrawer(z) {
+  z = Math.min(118, Math.max(1, z));
+  const p = PROFILES[z - 1];
+  const drawer = $('#drawer');
+  if (!drawer.classList.contains('open')) state.lastFocus = document.activeElement;
+  state.current = z;
+  drawer.style.setProperty('--c', p.color);
+  drawer.innerHTML = drawerHTML(p);
+  drawer.scrollTop = 0;
+  drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+  $('#overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.querySelectorAll('.el-card.is-active').forEach(c => c.classList.remove('is-active'));
+  document.querySelector(`.el-card[data-z="${z}"]`)?.classList.add('is-active');
+  history.replaceState(null, '', `#${p.symbol}`);
+  drawer.focus({ preventScroll: true });
+}
+
+function closeDrawer() {
+  const drawer = $('#drawer');
+  if (!drawer.classList.contains('open')) return;
+  drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true');
+  $('#overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  document.querySelectorAll('.el-card.is-active').forEach(c => c.classList.remove('is-active'));
+  history.replaceState(null, '', location.pathname + location.search);
+  const lastZ = state.current;
+  state.current = null;
+  (document.querySelector(`.el-card[data-z="${lastZ}"]`) || state.lastFocus)?.focus?.({ preventScroll: true });
+}
+
+function bindDrawer() {
+  const drawer = $('#drawer');
+  drawer.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) return closeDrawer();
+    const nav = e.target.closest('[data-nav]');
+    if (nav && !nav.disabled) return openDrawer(state.current + Number(nav.dataset.nav));
+    const jump = e.target.closest('[data-jump]');
+    if (jump) drawer.querySelector('#' + jump.dataset.jump)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#overlay').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', e => {
+    if (state.current == null) return;
+    if (e.key === 'Escape') closeDrawer();
+    else if (e.key === 'ArrowRight') { e.preventDefault(); openDrawer(state.current + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); openDrawer(state.current - 1); }
+  });
+}
+
+/* ==========================================================================
+   9. ZOEKEN
+   ========================================================================== */
+function bindSearch() {
+  const input = $('#search');
+  input.addEventListener('input', () => { state.query = input.value; applyFilters(); });
+  input.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const first = document.querySelector('.el-card.match');
+    if (first) openDrawer(+first.dataset.z);
+  });
+  $('#resetBtn').addEventListener('click', () => {
+    input.value = ''; state.query = ''; state.filter = null;
+    document.querySelectorAll('#legend [data-cat]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    applyFilters(); renderPreview(null);
+  });
+}
+
+/* ==========================================================================
+   10. ACHTERGROND – geanimeerd sterrenveld (canvas)
+   ========================================================================== */
+function starfield() {
+  const cv = $('#starfield'), ctx = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stars = [], w, h, mx = 0, my = 0;
+  const resize = () => {
+    w = cv.width = innerWidth * devicePixelRatio; h = cv.height = innerHeight * devicePixelRatio;
+    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+    const count = Math.min(380, Math.round(innerWidth * innerHeight / 5200));
+    stars = Array.from({ length: count }, () => ({ x: Math.random() * w, y: Math.random() * h, z: Math.random() * .9 + .1, t: Math.random() * Math.PI * 2 }));
+  };
+  addEventListener('resize', resize); resize();
+  addEventListener('mousemove', e => { mx = (e.clientX / innerWidth - .5); my = (e.clientY / innerHeight - .5); });
+  const draw = () => {
+    ctx.clearRect(0, 0, w, h);
+    for (const s of stars) {
+      s.t += .02 * s.z;
+      if (!reduce) { s.y += .15 * s.z * devicePixelRatio; if (s.y > h) { s.y = 0; s.x = Math.random() * w; } }
+      const x = s.x + mx * 40 * s.z * devicePixelRatio, y = s.y + my * 40 * s.z * devicePixelRatio;
+      const a = .35 + Math.sin(s.t) * .25 + s.z * .4;
+      ctx.fillStyle = `rgba(${200 + s.z * 55 | 0}, ${215 + s.z * 40 | 0}, 255, ${Math.max(0, Math.min(1, a))})`;
+      ctx.beginPath(); ctx.arc(x, y, s.z * 1.4 * devicePixelRatio, 0, Math.PI * 2); ctx.fill();
+    }
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  draw();
+}
+
+/* ==========================================================================
+   11. INIT
+   ========================================================================== */
+function init() {
+  $('#statCount').textContent = `${ELEMENTS.length} elementen · ${Object.keys(DETAILS).length} uitgebreide profielen`;
+  renderLegend();
+  renderGrid();
+  renderPreview(null);
+  bindDrawer();
+  bindSearch();
+  starfield();
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const fromHash = PROFILES.find(p => p.symbol === hash);
+  if (fromHash) openDrawer(fromHash.number);
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

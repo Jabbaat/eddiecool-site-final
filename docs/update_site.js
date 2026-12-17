@@ -16,8 +16,8 @@ const navContent = `    <nav>
             <li><a href="projects.html">✨ Projecten</a></li>
             <li><a href="ai_gallery.html">🖼️ Galerij</a></li>
             <li><a href="muziek.html">🎵 Muziek</a></li>
-            <li><a href="VibeCoding.html">⚡ Vibe Coding</a></li> 
-            <li><a href="ai_apps.html">📱 AI Apps</a></li>
+            <li><a href="AI_Apps_vibe-coding.html">⚡ AI Apps vibe-coding</a></li>
+            <li><a href="AI_Games.html">🎮 AI Games</a></li>
             <li><a href="about.html">ℹ️ Over Mij</a></li>
             <li><a href="contact.html">📧 Contact</a></li>
         </ul>
@@ -25,7 +25,8 @@ const navContent = `    <nav>
 
 const descriptions = {
     'about.html': 'Leer meer over Eddiecool. Ontdek mijn passie voor film, video-editing en muziek, samengebracht in de fascinerende wereld van Vibe Coding en AI.',
-    'ai_apps.html': 'Ontdek innovatieve AI apps en tools op de Eddiecool AI Speelplaats. Verken interactieve projecten en slimme applicaties gebouwd met geavanceerde AI.',
+    'AI_Games.html': 'Speel interactieve AI Games op de Eddiecool AI Speelplaats. Duik in 3D-racen, first-person avonturen, retro shooters en verticale doolhoven direct in je browser.',
+    'AI_Apps_vibe-coding.html': 'Ontdek interactieve AI Apps gebouwd met Vibe Coding: Zonnestelsel Verkenner, Spirograaf 3D Studio, Polyritme Machine en Periodiek Systeem, plus het Vibe Coding Manifest.',
     'ai_gallery.html': 'Bewonder de AI Galerij van Eddiecool. Een visuele reis door adembenemende, hyperrealistische AI-kunstwerken en creatieve beeldgeneratie experimenten.',
     'contact.html': 'Neem contact op met Eddiecool. Stuur een bericht voor samenwerkingen of vragen over AI-projecten, en krijg snel antwoord uit de digitale werkplaats.',
     'creative_aistudio.html': 'Welkom in de Creative AI Studio. Experimenteer met grensverleggende multimodale modellen en ontdek nieuwe manieren om AI creatief in te zetten.',
@@ -50,7 +51,7 @@ htmlFiles.forEach(file => {
     }
 
     // Task 1: Update SEO Meta Description
-    if (file !== 'muziek.html' && file !== 'VibeCoding.html') {
+    if (file !== 'muziek.html' && file !== 'AI_Apps_vibe-coding.html' && file !== 'VibeCoding.html' && file !== 'ai_apps.html') {
         const descRegex = /<meta\s+name=["']description["']\s+content=["'][^"']*["']\s*\/?>/i;
         const metaDesc = `<meta name="description" content="${descriptions[file] || descriptions['index.html']}">`;
         
