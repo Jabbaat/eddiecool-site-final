@@ -20,77 +20,103 @@
       gtag('config', 'G-SYG5T1Z0MV'); 
     </script>
     <style>
-        /* Vernieuwde styling voor de Google Workflow sectie */
-        .google-workflow-section {
-            background: linear-gradient(145deg, rgba(30, 41, 59, 0.4), rgba(15, 23, 42, 0.6));
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 40px;
-            margin: 40px 0;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            backdrop-filter: blur(10px);
+        /* ─── HOMEPAGE: WELKOM + UITGELICHT ─── */
+        .home-main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px 20px;
         }
-        .google-workflow-section h3 {
-            color: #ffffff;
-            font-size: 1.8rem;
-            margin-top: 0;
-            margin-bottom: 10px;
-        }
-        .google-workflow-section > p.intro-text {
-            color: #cbd5e1;
+        .home-welcome > p {
+            max-width: 760px;
+            margin: 0 auto 30px;
             font-size: 1.1rem;
-            line-height: 1.6;
-            margin-bottom: 30px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding-bottom: 20px;
+            line-height: 1.7;
         }
-        .workflow-step {
+        .featured {
+            margin: 60px auto 40px;
+        }
+        .featured-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+        .featured-card {
             display: flex;
-            align-items: flex-start;
-            margin-top: 30px;
-            background: rgba(0, 0, 0, 0.15);
-            padding: 20px;
-            border-radius: 12px;
-            border-left: 4px solid #00d2ff;
-            transition: transform 0.2s ease;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 28px 22px;
+            text-align: center;
+            background: rgba(34, 34, 34, 0.85);
+            border: 1px solid var(--neo-border);
+            border-radius: var(--neo-radius);
+            box-shadow: 8px 8px 16px var(--neo-shadow-dark), -8px -8px 16px var(--neo-shadow-light);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
-        .workflow-step:hover {
-            transform: translateX(5px);
+        .featured-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 8px 8px 16px var(--neo-shadow-dark), -8px -8px 16px var(--neo-shadow-light), 0 0 30px var(--neo-glow);
         }
-        .workflow-step-icon {
-            font-size: 2.5rem;
-            margin-right: 25px;
-            margin-top: 5px;
+        .featured-icon {
+            font-size: 2.4rem;
+            line-height: 1;
         }
-        .workflow-step-content h4 {
-            margin: 0 0 10px 0;
-            font-size: 1.3rem;
-            color: #00d2ff;
+        .featured-card h3 {
+            margin: 0;
+            color: #ffffff;
+            font-size: 1.25rem;
         }
-        .workflow-step-content p {
-            color: #e2e8f0;
+        .featured-card p {
+            flex-grow: 1;
+            margin: 0;
+            color: #cfcfdc;
             line-height: 1.6;
-            margin-bottom: 15px;
         }
-        .prompt-box {
-            background-color: #0f172a;
-            border-radius: 8px;
-            padding: 15px 20px;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 0.95rem;
-            color: #a7f3d0;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        .featured-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
         }
-        .prompt-box strong {
-            color: #94a3b8;
-            font-family: 'Inter', sans-serif;
-            display: block;
-            margin-bottom: 8px;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+        .featured-btn {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            color: #ffffff;
+            font-weight: 700;
+            text-decoration: none;
+            transition: box-shadow 0.3s ease;
+        }
+        .featured-btn.secondary {
+            background: transparent;
+            border: 1px solid var(--neo-accent);
+            color: #e9d5ff;
+        }
+        .featured-btn:hover,
+        .featured-btn:focus-visible {
+            box-shadow: 0 0 20px var(--neo-glow);
+        }
+        .featured-btn:focus-visible {
+            outline: 3px solid #ffffff;
+            outline-offset: 3px;
+        }
+        .featured-more {
+            margin-top: 32px;
+            color: #cfcfdc;
+        }
+        .featured-more a {
+            color: #c4b5fd;
+            font-weight: 600;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .featured-card,
+            .featured-card:hover {
+                transition: none;
+                transform: none;
+            }
         }
     </style>
     <meta name="description" content="Welkom in de Eddiecool AI Speelplaats. Ontdek grensverleggende projecten op het snijvlak van kunstmatige intelligentie, film, muziek en Vibe Coding.">
@@ -98,165 +124,70 @@
 
 <body>
 <div class="page-wrapper">
-     
-        <nav>
-        <div class="logo">
-            <a href="index.html">
-                <img src="images/logo.png" alt="Eddiecool Logo" class="logo-img">
-            </a>
+    <script src="site-layout.js"></script>
+
+    <main class="home-main">
+        <section class="home-welcome">
+            <h1>🏠 Welkom bij Eddiecool</h1>
+            <p>Ik ben Eddie en dit is mijn AI Speelplaats. Hier deel ik mijn eigen experimenten met AI: video's, beelden, muziek, web-apps en games. Alles op deze site maak ik door zelf uit te proberen en te bouwen.</p>
+
+        <div class="video-container">
+            <iframe
+                width="100%"
+                height="450"
+                src="https://www.youtube.com/embed/Ni02M9LXMBo"
+                title="YouTube video player"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen>
+            </iframe>
         </div>
-        <span class="hamburger" id="hamburger-menu">&#9776;</span>
-        <ul class="menu">
-            <li><a href="index.html">🏠 Home</a></li>
-            <li><a href="projects.html">✨ Projecten</a></li>
-            <li><a href="ai_gallery.html">🖼️ Galerij</a></li>
-            <li><a href="muziek.html">🎵 Muziek</a></li>
-            <li><a href="AI_Apps_vibe-coding.html">⚡ AI Apps vibe-coding</a></li>
-            <li><a href="AI_Games.html">🎮 AI Games</a></li>
-            <li><a href="about.html">ℹ️ Over Mij</a></li>
-            <li><a href="contact.html">📧 Contact</a></li>
-        </ul>
-    </nav>         
+        </section>
 
-    
-    <h1>🏠 Welkom bij Eddiecool</h1>
-    <p>Welkom in mijn digitale speelplaats. Dit is het snijvlak waar film, video-editing, muziek en pure verbeelding samensmelten met de absolute voorhoede van kunstmatige intelligentie. Van hyperrealistische image generation tot experimentele 'Vibe Coding' — hier verken ik de grenzen van wat mogelijk is. Aangedreven door de nieuwste generatie omni-modellen die naadloos beeld, geluid en code begrijpen, is dit de plek waar AI-theorie direct wordt omgezet in creatieve praktijk.</p> 
-    
-    <div class="video-container">
-        <iframe 
-            width="100%" 
-            height="450" 
-            src="https://www.youtube.com/embed/Ni02M9LXMBo" 
-            title="YouTube video player" 
-            frameborder="0" 
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-            allowfullscreen>
-        </iframe>
-    </div>
-
-    <div class="main-intro-content">
-        <h2>Welkom bij de AI Speelplaats!</h2>
-        <p>Hier komen creativiteit en kunstmatige intelligentie samen. Ik experimenteer met de nieuwste multimodale Omni-modellen, deel inspirerende ontdekkingen en help jou om nieuwe creatieve mogelijkheden te ontsluiten. Of je nu op zoek bent naar frisse ideeën, je workflow wilt stroomlijnen of gewoon nieuwsgierig bent naar wat er mogelijk is met AI – dit is jouw plek om te ontdekken, leren en geïnspireerd te raken.</p>
-        
-        <div class="google-workflow-section">
-            <h3>Consistente Karakters met Google's AI</h3>
-            <p class="intro-text">Ontdek hoe de Google Flow-omgeving met het vernieuwde <strong>Omni</strong>-model een volledige creatieve pipeline in één vloeiende beweging samenbrengt. Omni combineert tekst, beeld en intelligentie naadloos — van de eerste prompt tot het uiteindelijke visuele resultaat. Geen losse tools, geen gefragmenteerde workflow: pure, geïntegreerde AI-kracht.</p>
-            
-            <div class="workflow-step">
-                <div class="workflow-step-icon">🎨</div>
-                <div class="workflow-step-content">
-                    <h4>Stap 1: De Omni Generatie</h4>
-                    <p>Omni verwerkt je intentie direct — tekst, context en stijl tegelijk. Geef een krachtige, gedetailleerde prompt en Omni genereert niet alleen het beeld, maar begrijpt ook de visuele logica erachter. Het resultaat is een scherp, consistent startpunt dat klaar is voor de volgende stap in de Flow-pipeline.</p>
-                    <div class="prompt-box">
-                        <strong>Voorbeeldprompt:</strong>
-"A charismatic cartoon robot, friendly expression, glowing blue eyes, metallic silver body with orange accents, standing in a futuristic, minimalist white room. Pixar animation style, sharp focus, detailed."
+        <section class="featured" aria-labelledby="featured-title">
+            <h2 id="featured-title">Uitgelicht</h2>
+            <div class="featured-grid">
+                <article class="featured-card">
+                    <span class="featured-icon" aria-hidden="true">🎬</span>
+                    <h3>AI-video's</h3>
+                    <p>24 video-experimenten, van <em>Snowboard Vibes</em> tot <em>Alice in Matrix Land</em>.</p>
+                    <div class="featured-actions">
+                        <a href="projects.html" class="featured-btn">Bekijk de video's</a>
                     </div>
-                </div>
-            </div>
+                </article>
 
-            <div class="workflow-step">
-                <div class="workflow-step-icon">🔄</div>
-                <div class="workflow-step-content">
-                    <h4>Stap 2: De Brug (Google Flow)</h4>
-                    <p>De nieuwste update van Flow maakt de workflow vloeiender. Importeer je zojuist gemaakte afbeelding hier. Deze afbeelding fungeert vanaf nu als je absolute ankerpunt — het <em>"beginning frame"</em>. Dit verzekert dat je karakter er in de video exact hetzelfde uitziet als op je afbeelding.</p>
-                </div>
-            </div>
-
-            <div class="workflow-step">
-                <div class="workflow-step-icon">🎬</div>
-                <div class="workflow-step-content">
-                    <h4>Stap 3: De Beweging (Veo)</h4>
-                    <p>Met het ankerpunt vastgezet, stuur je het door naar Veo, de videomotor. Omdat Veo je afbeelding al als visuele context heeft, hoef je in je videoprompt alleen nog maar de beweging of actie te beschrijven. Kort, duidelijk en doelgericht.</p>
-                     <div class="prompt-box">
-                        <strong>Voorbeeldprompt voor video:</strong>
-"The robot waves happily at the camera and then gives a thumbs up."
+                <article class="featured-card">
+                    <span class="featured-icon" aria-hidden="true">🖼️</span>
+                    <h3>AI-galerij</h3>
+                    <p>45 AI-beelden, verdeeld over vier visuele werelden.</p>
+                    <div class="featured-actions">
+                        <a href="ai_gallery.html" class="featured-btn">Bekijk de galerij</a>
                     </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="ai-workflow-section">
-            <h3>"Van Idee tot Video in Minuten – Gesteund door AI"</h3>
-            <p>Ooit afgevraagd hoe je een simpel concept omzet in een verbluffende video? Dit is mijn algemene AI-gedreven workflow:</p>
-            
-            <ul class="workflow-list">
-                <li><span class="workflow-icon">🎯</span> **Begin met een idee:** Inspiratie nodig? Probeer mijn <a href="AI_Apps_vibe-coding.html">AI Creative studio-ideeëngenerator</a></li>
-                <li><span class="workflow-icon">✍️</span> **Schrijf het script:** ChatGPT & Gemini helpen bij het schrijven van pakkende content</li>
-                <li><span class="workflow-icon">🎨</span> **Creëer de beelden:** Leonardo, DALL-E & Gencraft brengen afbeeldingen tot leven</li>
-                <li><span class="workflow-icon">🎬</span> **Voeg beweging toe:** Hailuo, Kling AI & Pixverse animeren alles prachtig</li>
-                <li><span class="workflow-icon">🎵</span> **Genereer de soundtrack:** Udio & Suno maken muziek op maat die perfect past</li>
-                <li><span class="workflow-icon">🎤</span> **Perfectioneer de stem:** ElevenLabs levert professionele voice-overs</li>
-                <li><span class="workflow-icon">✂️</span> **De finishing touch:** Filmora & DaVinci Resolve brengen alles samen</li>
-            </ul>
-            <p class="workflow-result">Het resultaat? Video's van professionele kwaliteit met soundtracks op maat, gemaakt in een fractie van de tijd die het vroeger kostte.</p>
-            <p class="call-to-action">Wil je deze tools in actie zien? Bekijk mijn <a href="projects.html">experimenten hieronder</a> en ontdek welke AI-tools ook jouw creatieve workflow kunnen transformeren.</p>
-        </div>
-    </div>
+                </article>
 
-    <div class="ai-toolkit-section">
-        <h2>🚀 Mijn Essentiële AI-Toolkit</h2>
-        <p class="toolkit-intro">Dit zijn de AI-tools die ik dagelijks gebruik om creatieve ideeën tot leven te brengen. Elk van deze tools heeft zijn plek in mijn workflow verdiend.</p>
+                <article class="featured-card">
+                    <span class="featured-icon" aria-hidden="true">⚡</span>
+                    <h3>Apps &amp; games</h3>
+                    <p>Interactieve browser-apps zoals de <em>Zonnestelsel Verkenner</em> en games zoals <em>Neon Rush City</em>.</p>
+                    <div class="featured-actions">
+                        <a href="AI_Apps_vibe-coding.html" class="featured-btn">Bekijk de apps</a>
+                        <a href="AI_Games.html" class="featured-btn secondary">Speel de games</a>
+                    </div>
+                </article>
 
-        <div class="toolkit-categories">
-            <div class="toolkit-category">
-                <h3>💬 AI Assistenten</h3>
-                <ul>
-                    <li><a href="https://chat.openai.com" target="_blank" rel="noopener noreferrer">**ChatGPT**</a> - Mijn favoriet voor brainstormen en scripts schrijven</li>
-                    <li><a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">**Gemini**</a> - Krachtig voor onderzoek en analyse</li>    
-                    <li><a href="https://claude.ai" target="_blank" rel="noopener noreferrer">**Claude**</a> - Uitstekend voor gedetailleerde feedback</li>
-                    <li><a href="https://www.perplexity.ai/" target="_blank" rel="noopener noreferrer">**Perplexity**</a> - Geweldig voor actuele, bron-gebaseerde antwoorden</li>
-                    <li><a href="https://www.mistral.ai/le-chat" target="_blank" rel="noopener noreferrer">**Le Chat**</a> - Sterk in meertalige en creatieve taken</li>
-                </ul>
-            </div>
-            
-            <div class="toolkit-category">
-                <h3>🌐 Google AI Suite</h3>
-                <ul>
-                    <li><a href="https://aistudio.google.com/prompts/new_chat?model=gemini-2.5-flash-image-preview" target="_blank" rel="noopener noreferrer">**Nano Banana 2 🍌**</a> - (Gemini 3 Flash Image) Razendsnelle en superieure beeldgeneratie.</li>
-                    <li><a href="https://aistudio.google.com/prompts/new_video" target="_blank" rel="noopener noreferrer">**Veo**</a> - Google's vlaggenschip voor adembenemende videogeneratie.</li>
-                    <li><a href="https://labs.google/fx/nl/tools/flow" target="_blank" rel="noopener noreferrer">**Flow**</a> - De dynamische interface om visuele workflows en iteraties razendsnel te bouwen.</li>
-                    <li><a href="https://labs.google/fx/nl/tools/whisk" target="_blank" rel="noopener noreferrer">**Whisk**</a> - Een experimentele tool van Google Labs met een verrassende twist.</li>
-                </ul>
+                <article class="featured-card">
+                    <span class="featured-icon" aria-hidden="true">🎵</span>
+                    <h3>AI-muziek</h3>
+                    <p>30 tracks in zes genres, met een eigen speler.</p>
+                    <div class="featured-actions">
+                        <a href="muziek.html" class="featured-btn">Luister de muziek</a>
+                    </div>
+                </article>
             </div>
 
-            <div class="toolkit-category">
-                <h3>🎨 Beeldgeneratie</h3>
-                <ul>
-                    <li><a href="https://leonardo.ai" target="_blank" rel="noopener noreferrer">**Leonardo AI**</a> - Verbluffende, consistente beelden met geweldige stijlcontrole</li>
-                    <li><a href="https://openai.com/dall-e-3" target="_blank" rel="noopener noreferrer">**DALL-E**</a> - OpenAI's creatieve krachtpatser voor unieke concepten</li>
-                    <li><a href="https://gencraft.com" target="_blank" rel="noopener noreferrer">**Gencraft**</a> - Grote variatie aan artistieke stijlen</li>
-                </ul>
-            </div>
-
-            <div class="toolkit-category">
-                <h3>🎬 Video & Animatie</h3>
-                <ul>
-                    <li><a href="https://hailuoai.video" target="_blank" rel="noopener noreferrer">**Hailuo AI**</a> - Indrukwekkende videogeneratie vanuit tekst</li>
-                    <li><a href="https://klingai.com" target="_blank" rel="noopener noreferrer">**Kling AI**</a> - Hoge kwaliteit video's met geweldige beweging</li>
-                    <li><a href="https://pixverse.ai" target="_blank" rel="noopener noreferrer">**Pixverse**</a> - Perfect om afbeeldingen tot leven te wekken</li>
-                </ul>
-            </div>
-
-            <div class="toolkit-category">
-                <h3>🎵 Audio & Muziek</h3>
-                <ul>
-                    <li><a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer">**ElevenLabs**</a> - De meest natuurlijk klinkende AI-stemmen</li>
-                    <li><a href="https://udio.com" target="_blank" rel="noopener noreferrer">**Udio**</a> - Creëer muziek op maat die bij elke sfeer past</li>
-                    <li><a href="https://suno.ai" target="_blank" rel="noopener noreferrer">**Suno**</a> - AI-gegenereerde nummers met tekst en melodieën</li>
-                </ul>
-            </div>
-        </div>
-        <p class="toolkit-outro">Elke tool heeft een specifiek doel in mijn creatieve proces. Wil je ze in actie zien? Bekijk mijn <a href="projects.html">experimentenpagina</a>!</p>
-    </div>
-
-    <script>
-        // Hamburger menu
-        document.getElementById("hamburger-menu").addEventListener("click", function() {
-            document.querySelector(".menu").classList.toggle("active");
-        });
-
-        // OUDE VIDEO LOGICA VERWIJDERD OM CONFLICTEN MET YOUTUBE TE VOORKOMEN
-    </script>
+            <p class="featured-more">Benieuwd welke tools ik gebruik? Bekijk mijn <a href="toolkit.html">AI-toolkit</a>.</p>
+        </section>
+    </main>
 
 </div><!-- /page-wrapper -->
     <!-- THREE.JS WEBGL ACHTERGROND -->

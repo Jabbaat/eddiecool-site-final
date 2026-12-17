@@ -43,12 +43,7 @@ htmlFiles.forEach(file => {
     let content = fs.readFileSync(path.join(docsDir, file), 'utf8');
     let modified = false;
 
-    // Task 2: Update Nav
-    const navRegex = /<nav>[\s\S]*?<\/nav>/i;
-    if (navRegex.test(content)) {
-        content = content.replace(navRegex, navContent);
-        modified = true;
-    }
+    // Task 2 (Update Nav) is vervallen: menu en footer staan nu centraal in site-layout.js.
 
     // Task 1: Update SEO Meta Description
     if (file !== 'muziek.html' && file !== 'AI_Apps_vibe-coding.html' && file !== 'VibeCoding.html' && file !== 'ai_apps.html') {

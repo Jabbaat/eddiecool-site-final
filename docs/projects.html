@@ -236,24 +236,7 @@
 <div class="page-wrapper">
 
     <!-- NAV -->
-    <nav>
-        <div class="logo">
-            <a href="index.html">
-                <img src="images/logo.png" alt="Eddiecool Logo" class="logo-img">
-            </a>
-        </div>
-        <span class="hamburger" id="hamburger-menu">&#9776;</span>
-        <ul class="menu">
-            <li><a href="index.html">🏠 Home</a></li>
-            <li><a href="projects.html" class="active">✨ Projecten</a></li>
-            <li><a href="ai_gallery.html">🖼️ Galerij</a></li>
-            <li><a href="muziek.html">🎵 Muziek</a></li>
-            <li><a href="AI_Apps_vibe-coding.html">⚡ AI Apps vibe-coding</a></li>
-            <li><a href="AI_Games.html">🎮 AI Games</a></li>
-            <li><a href="about.html">ℹ️ Over Mij</a></li>
-            <li><a href="contact.html">📧 Contact</a></li>
-        </ul>
-    </nav>
+    <script src="site-layout.js"></script>
 
     <!-- HERO -->
     <section class="projects-hero">
@@ -266,7 +249,7 @@
     <div class="stats-row">
         <div class="stat-pill">
             <span class="stat-icon">🎬</span>
-            <span class="stat-val">21</span>
+            <span class="stat-val">24</span>
             <span class="stat-lbl">Projecten</span>
         </div>
         <div class="stat-pill">
@@ -615,7 +598,7 @@
                     </div>
                     <div class="card-body">
                         <h3>Retro Groove</h3>
-                        <p>AI Retro Groove Show 🎬🕺✨ — drie mannen in Technicolor die het dansfloor overnemen.</p>
+                        <p>AI Retro Groove Show 🎬🕺✨ — drie mannen in Technicolor die de dansvloer overnemen.</p>
                     </div>
                     <span class="tool-badge">AI Video Generator</span>
                 </div>
@@ -632,7 +615,7 @@
                     </div>
                     <div class="card-body">
                         <h3>Disco Dance</h3>
-                        <p>Wanneer kunstmatige intelligentie z'n heupen leert gebruiken — het dansfloor is nooit meer hetzelfde.</p>
+                        <p>Wanneer kunstmatige intelligentie z'n heupen leert gebruiken — de dansvloer is nooit meer hetzelfde.</p>
                     </div>
                     <span class="tool-badge">AI Video Generator</span>
                 </div>
@@ -675,13 +658,13 @@
 
 
         <!-- ════════════════════════════════════════════ -->
-        <!-- CATEGORIE 4: VIBE CODING & UI EXPERIMENTS    -->
+        <!-- CATEGORIE 4: KORTE AI-EXPERIMENTEN           -->
         <!-- ════════════════════════════════════════════ -->
         <div class="category-section">
             <div class="category-header">
                 <div class="section-divider"><span>⚡ Categorie IV</span></div>
-                <h2>Vibe Coding &amp; UI Experiments</h2>
-                <p class="cat-desc">Korte, gecontroleerde AI-experimenten waarbij sfeer, script en beeld in één workflow worden gegenereerd. Vibe Coding in zijn puurste vorm — van prompt naar productie.</p>
+                <h2>Korte AI-experimenten</h2>
+                <p class="cat-desc">Korte AI-video's waarin ik sfeer, tekst en beeld direct combineer.</p>
             </div>
             <div class="project-grid">
 
@@ -765,10 +748,6 @@
 <script src="webgl-bg.js"></script>
 
 <script>
-    /* Hamburger */
-    document.getElementById('hamburger-menu').addEventListener('click', function () {
-        document.querySelector('.menu').classList.toggle('active');
-    });
 
     /* Local video play buttons */
     function setupVideo(thumbnailId, playBtnId, videoId) {

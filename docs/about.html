@@ -10,37 +10,37 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="neo-theme.css">
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SYG5T1Z0MV"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
 
-      gtag('config', 'G-SYG5T1Z0MV'); // VERVANG DIT DOOR JOUW MEASUREMENT ID
+      gtag('config', 'G-SYG5T1Z0MV');
     </script>
+    <style>
+        .about-next {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            margin: 10px auto 60px;
+            padding: 0 20px;
+        }
+        .about-next a {
+            text-decoration: none;
+        }
+        .about-next a:focus-visible {
+            outline: 3px solid #ffffff;
+            outline-offset: 3px;
+        }
+    </style>
     <meta name="description" content="Leer meer over Eddiecool. Ontdek mijn passie voor film, video-editing en muziek, samengebracht in de fascinerende wereld van Vibe Coding en AI.">
 </head>
 <body>
 <div class="page-wrapper">
 
-        <nav>
-        <div class="logo">
-            <a href="index.html">
-                <img src="images/logo.png" alt="Eddiecool Logo" class="logo-img">
-            </a>
-        </div>
-        <span class="hamburger" id="hamburger-menu">&#9776;</span>
-        <ul class="menu">
-            <li><a href="index.html">🏠 Home</a></li>
-            <li><a href="projects.html">✨ Projecten</a></li>
-            <li><a href="ai_gallery.html">🖼️ Galerij</a></li>
-            <li><a href="muziek.html">🎵 Muziek</a></li>
-            <li><a href="AI_Apps_vibe-coding.html">⚡ AI Apps vibe-coding</a></li>
-            <li><a href="AI_Games.html">🎮 AI Games</a></li>
-            <li><a href="about.html">ℹ️ Over Mij</a></li>
-            <li><a href="contact.html">📧 Contact</a></li>
-        </ul>
-    </nav>  
+        <script src="site-layout.js"></script>
 
     <h1>ℹ️ Over Eddiecool</h1>
     <p>Ik ben Eddie, en mijn drang om te creëren stopt eigenlijk nooit. Mijn wortels liggen diep in film, video-editing en muziek, maar de echte vonk sloeg over toen AI die werelden begon te raken. Deze speelplaats is mijn digitale canvas. Ik bouw alles via 'Vibe Coding' — een intuïtief proces waarbij esthetiek, gevoel en natuurlijke taal de code dicteren in plaats van starre regels. Geen lange theorieën, maar direct de nieuwste AI-ontwikkelingen visueel en hoorbaar maken.</p>
@@ -54,11 +54,12 @@
       </video>
     </div>
 
+    <div class="about-next">
+        <a href="projects.html" class="neo-btn neo-btn-accent">✨ Bekijk mijn projecten</a>
+        <a href="contact.html" class="neo-btn">📧 Neem contact op</a>
+    </div>
+
     <script>
-        // Hamburger menu
-        document.getElementById("hamburger-menu").addEventListener("click", function() {
-            document.querySelector(".menu").classList.toggle("active");
-        });
 
         // JAVASCRIPT VOOR DE VIDEO OP DE ABOUT PAGINA
         document.addEventListener('DOMContentLoaded', function() {

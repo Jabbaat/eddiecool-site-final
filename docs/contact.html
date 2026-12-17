@@ -12,38 +12,53 @@
     <link rel="stylesheet" href="neo-theme.css">
     <style>
         body { font-family: 'Inter', sans-serif; }
+        .contact-youtube {
+            max-width: 600px;
+            margin: 40px auto 20px;
+            padding: 28px 24px;
+            background: rgba(34, 34, 34, 0.85);
+            border: 1px solid var(--neo-border);
+            border-radius: var(--neo-radius);
+            box-shadow: 8px 8px 16px var(--neo-shadow-dark), -8px -8px 16px var(--neo-shadow-light);
+            text-align: center;
+        }
+        .contact-youtube h2 {
+            margin: 0 0 10px;
+            font-size: 1.35rem;
+        }
+        .contact-youtube p {
+            margin: 0 0 20px;
+            color: #cfcfdc;
+            line-height: 1.6;
+        }
+        .youtube-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+        .youtube-links a {
+            text-decoration: none;
+        }
+        .youtube-links a:focus-visible {
+            outline: 3px solid #ffffff;
+            outline-offset: 3px;
+        }
     </style>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SYG5T1Z0MV"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
 
-      gtag('config', 'G-SYG5T1Z0MV'); // VERVANG DIT DOOR JOUW MEASUREMENT ID
+      gtag('config', 'G-SYG5T1Z0MV');
     </script>
     <meta name="description" content="Neem contact op met Eddiecool. Stuur een bericht voor samenwerkingen of vragen over AI-projecten, en krijg snel antwoord uit de digitale werkplaats.">
 </head>
 <body>
 <div class="page-wrapper">
 
-        <nav>
-        <div class="logo">
-            <a href="index.html">
-                <img src="images/logo.png" alt="Eddiecool Logo" class="logo-img">
-            </a>
-        </div>
-        <span class="hamburger" id="hamburger-menu">&#9776;</span>
-        <ul class="menu">
-            <li><a href="index.html">🏠 Home</a></li>
-            <li><a href="projects.html">✨ Projecten</a></li>
-            <li><a href="ai_gallery.html">🖼️ Galerij</a></li>
-            <li><a href="muziek.html">🎵 Muziek</a></li>
-            <li><a href="AI_Apps_vibe-coding.html">⚡ AI Apps vibe-coding</a></li>
-            <li><a href="AI_Games.html">🎮 AI Games</a></li>
-            <li><a href="about.html">ℹ️ Over Mij</a></li>
-            <li><a href="contact.html">📧 Contact</a></li>
-        </ul>
-    </nav>  
+        <script src="site-layout.js"></script>
     <main>
         <h1>📧 Neem contact op</h1>
         <p>Vul het formulier in of stuur een bericht. Geen postduiven of rooksignalen nodig — je krijgt binnen 48 uur een reactie rechtstreeks uit de digitale werkplaats.</p>
@@ -60,14 +75,17 @@
 
             <button type="submit" style="width:100%; padding:14px; font-size:1rem; font-weight:700; cursor:pointer; border-radius:12px;">✉️ Verstuur Bericht</button>
         </form>
+
+        <section class="contact-youtube" aria-labelledby="youtube-heading">
+            <h2 id="youtube-heading">▶️ Volg mijn video's op YouTube</h2>
+            <p>Mijn nieuwe AI-video's en korte experimenten plaats ik ook op mijn YouTube-kanaal.</p>
+            <div class="youtube-links">
+                <a href="https://www.youtube.com/@eddiecool-nl" target="_blank" rel="noopener noreferrer" class="neo-btn neo-btn-accent">▶️ YouTube-kanaal (@eddiecool-nl)</a>
+                <a href="https://www.youtube.com/@eddiecool-nl/videos" target="_blank" rel="noopener noreferrer" class="neo-btn">🎬 Alle video's bekijken</a>
+            </div>
+        </section>
     </main>
 
-<script>
-    document.getElementById("hamburger-menu").addEventListener("click", function() {
-        var menu = document.querySelector(".menu");
-        menu.classList.toggle("active");
-    });
-</script>
 
 </div><!-- /page-wrapper -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

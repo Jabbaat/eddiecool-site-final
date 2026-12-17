@@ -323,24 +323,7 @@
         </div>
     </div>
 
-        <nav>
-        <div class="logo">
-            <a href="index.html">
-                <img src="images/logo.png" alt="Eddiecool Logo" class="logo-img">
-            </a>
-        </div>
-        <span class="hamburger" id="hamburger-menu">&#9776;</span>
-        <ul class="menu">
-            <li><a href="index.html">🏠 Home</a></li>
-            <li><a href="projects.html">✨ Projecten</a></li>
-            <li><a href="ai_gallery.html">🖼️ Galerij</a></li>
-            <li><a href="muziek.html">🎵 Muziek</a></li>
-            <li><a href="AI_Apps_vibe-coding.html">⚡ AI Apps vibe-coding</a></li>
-            <li><a href="AI_Games.html">🎮 AI Games</a></li>
-            <li><a href="about.html">ℹ️ Over Mij</a></li>
-            <li><a href="contact.html">📧 Contact</a></li>
-        </ul>
-    </nav>
+        <script src="site-layout.js"></script>
 
     <main class="agent-content-container">
 
@@ -429,20 +412,6 @@
 
     </main>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const hamburger = document.getElementById('hamburger-menu');
-            const menu = document.querySelector('.menu');
-
-            if (hamburger && menu) {
-                hamburger.addEventListener('click', () => {
-                    menu.classList.toggle('active');
-                });
-            } else {
-                console.error("Menu elementen niet gevonden!");
-            }
-        });
-    </script>
 
 </body>
 

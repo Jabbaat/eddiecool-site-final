@@ -581,24 +581,7 @@
     <div class="page-wrapper">
 
         <!-- NAV -->
-        <nav>
-        <div class="logo">
-            <a href="index.html">
-                <img src="images/logo.png" alt="Eddiecool Logo" class="logo-img">
-            </a>
-        </div>
-        <span class="hamburger" id="hamburger-menu">&#9776;</span>
-        <ul class="menu">
-            <li><a href="index.html">🏠 Home</a></li>
-            <li><a href="projects.html">✨ Projecten</a></li>
-            <li><a href="ai_gallery.html">🖼️ Galerij</a></li>
-            <li><a href="muziek.html">🎵 Muziek</a></li>
-            <li><a href="AI_Apps_vibe-coding.html">⚡ AI Apps vibe-coding</a></li>
-            <li><a href="AI_Games.html">🎮 AI Games</a></li>
-            <li><a href="about.html">ℹ️ Over Mij</a></li>
-            <li><a href="contact.html">📧 Contact</a></li>
-        </ul>
-    </nav>
+        <script src="site-layout.js"></script>
 
         <!-- HERO -->
         <section class="music-hero">
@@ -1316,11 +1299,11 @@
                 </div><!-- /music-grid Reggae -->
             </div><!-- /world-section Reggae -->
 
-            <!-- FOOTER NOTE -->
-            <footer style="text-align:center; padding: 24px; color: var(--neo-text-muted); font-size: 0.85rem; position: relative; z-index: 1;">
+            <!-- PAGINA-NOTITIE -->
+            <p class="page-note" style="text-align:center; padding: 24px; color: var(--neo-text-muted); font-size: 0.85rem; position: relative; z-index: 1;">
                 Alle muziek is 100% AI-gegenereerd via Udio &amp; Suno. &mdash;
                 <a href="projects.html" style="color: var(--neo-accent); text-decoration: none; font-weight: 600;">Bekijk meer projecten →</a>
-            </footer>
+            </p>
 
         </main>
 
@@ -1332,10 +1315,6 @@
     (function () {
         'use strict';
 
-        /* ─── HAMBURGER ─── */
-        document.getElementById('hamburger-menu').addEventListener('click', function () {
-            document.querySelector('.menu').classList.toggle('active');
-        });
 
         /* ═══════════════════════════════════════════════════════════════
            TIJDSOPMAAK

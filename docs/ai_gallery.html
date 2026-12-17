@@ -194,24 +194,7 @@
 <div class="page-wrapper">
 
     <!-- NAV -->
-    <nav>
-        <div class="logo">
-            <a href="index.html">
-                <img src="images/logo.png" alt="Eddiecool Logo" class="logo-img">
-            </a>
-        </div>
-        <span class="hamburger" id="hamburger-menu">&#9776;</span>
-        <ul class="menu">
-            <li><a href="index.html">🏠 Home</a></li>
-            <li><a href="projects.html">✨ Projecten</a></li>
-            <li><a href="ai_gallery.html" class="active">🖼️ Galerij</a></li>
-            <li><a href="muziek.html">🎵 Muziek</a></li>
-            <li><a href="AI_Apps_vibe-coding.html">⚡ AI Apps vibe-coding</a></li>
-            <li><a href="AI_Games.html">🎮 AI Games</a></li>
-            <li><a href="about.html">ℹ️ Over Mij</a></li>
-            <li><a href="contact.html">📧 Contact</a></li>
-        </ul>
-    </nav>
+    <script src="site-layout.js"></script>
 
     <!-- HERO -->
     <section class="gallery-hero">
@@ -224,7 +207,7 @@
     <div class="stats-row">
         <div class="stat-pill">
             <span class="stat-icon">🖼️</span>
-            <span class="stat-val">44</span>
+            <span class="stat-val">45</span>
             <span class="stat-lbl">Werken</span>
         </div>
         <div class="stat-pill">
@@ -308,16 +291,16 @@
                 </div>
 
                 <div class="image-card">
-                    <a href="images/art10.jpg" data-lightbox="cat1" data-title="Mechanische reuzen in een mistig landschap.">
-                        <img src="images/art10.jpg" alt="Twee mechanische olifanten" loading="lazy">
+                    <a href="images/art10.jpg" data-lightbox="cat1" data-title="Een metalen olifant in een besneeuwd bos.">
+                        <img src="images/art10.jpg" alt="Metalen olifant in een besneeuwd bos" loading="lazy">
                     </a>
-                    <p class="img-caption">Mechanische reuzen in een mistig landschap.</p>
+                    <p class="img-caption">Een metalen olifant in een besneeuwd bos.</p>
                     <span class="ai-badge">Generative AI Image</span>
                 </div>
 
                 <div class="image-card">
                     <a href="images/art9.jpg" data-lightbox="cat1" data-title="De mars van de droomijsbeer.">
-                        <img src="images/art9.jpg" alt="Etherische olifanten" loading="lazy">
+                        <img src="images/art9.jpg" alt="Witte lichtgevende ijsbeer die door water in een mistig herfstbos loopt" loading="lazy">
                     </a>
                     <p class="img-caption">De mars van de droomijsbeer.</p>
                     <span class="ai-badge">Generative AI Image</span>
@@ -664,14 +647,6 @@
                     <span class="ai-badge">Generative AI Image</span>
                 </div>
 
-                <div class="image-card">
-                    <a href="images/art4.jpg" data-lightbox="cat4" data-title="Mechanisch landschap achter verstof glas.">
-                        <img src="images/art4.jpg" alt="Steampunk ruimte" loading="lazy">
-                    </a>
-                    <p class="img-caption">Mechanisch landschap achter verstoft glas.</p>
-                    <span class="ai-badge">Generative AI Image</span>
-                </div>
-
             </div>
         </div><!-- /categorie 4 -->
 
@@ -686,9 +661,6 @@
 <script src="webgl-bg.js"></script>
 
 <script>
-    document.getElementById('hamburger-menu').addEventListener('click', function () {
-        document.querySelector('.menu').classList.toggle('active');
-    });
 
     // Configure lightbox
     if (typeof lightbox !== 'undefined') {
