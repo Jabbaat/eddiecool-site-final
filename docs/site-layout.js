@@ -56,7 +56,7 @@
     var file = currentFile();
     var activeFile = PARENT[file] || file;
 
-    /* ─── MENU ─────────────────────────────────────────────── */
+    /* ─── MENU + SKIP-LINK ─────────────────────────────────── */
     function buildNav() {
         var items = MENU.map(function (item) {
             var isActive = item[0].toLowerCase() === activeFile;
@@ -64,7 +64,8 @@
             return '<li><a href="' + item[0] + '"' + attrs + '>' + item[1] + '</a></li>';
         }).join('');
 
-        return '<nav class="site-nav" aria-label="Hoofdmenu">' +
+        return '<a class="skip-link" href="#main-content">Ga naar hoofdinhoud</a>' +
+            '<nav class="site-nav" aria-label="Hoofdmenu">' +
             '<div class="logo"><a href="index.html">' +
             '<img src="images/logo.png" alt="Eddiecool – naar de homepage" class="logo-img">' +
             '</a></div>' +
@@ -108,8 +109,15 @@
         });
     }
 
-    /* ─── FOOTER ───────────────────────────────────────────── */
-    function insertFooter() {
+    /* ─── MAIN-ANKER & FOOTER ──────────────────────────────── */
+    function finalizePage() {
+        var mainEl = document.querySelector('main');
+        var skipEl = document.querySelector('a.skip-link');
+        if (mainEl) {
+            if (!mainEl.id) mainEl.id = 'main-content';
+            if (skipEl) skipEl.setAttribute('href', '#' + mainEl.id);
+        }
+
         if (document.querySelector('footer.site-footer')) return;
 
         var note = script ? script.getAttribute('data-footer-note') : '';
@@ -132,8 +140,8 @@
     insertNav();
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', insertFooter);
+        document.addEventListener('DOMContentLoaded', finalizePage);
     } else {
-        insertFooter();
+        finalizePage();
     }
 })();

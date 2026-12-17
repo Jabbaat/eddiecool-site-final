@@ -44,6 +44,13 @@
             outline: 3px solid #ffffff;
             outline-offset: 3px;
         }
+        .form-privacy {
+            margin: 14px 0 0;
+            font-size: 0.86rem;
+            line-height: 1.55;
+            color: #c8c8d4;
+            text-align: left;
+        }
     </style>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-SYG5T1Z0MV"></script>
     <script>
@@ -65,15 +72,16 @@
 
         <form action="https://formspree.io/f/mjkwkwgq" method="POST" class="neo-form">
             <label for="name">Naam:</label>
-            <input class="neo-input" type="text" id="name" name="name" placeholder="Jouw naam" required>
+            <input class="neo-input" type="text" id="name" name="name" autocomplete="name" placeholder="Jouw naam" required>
 
             <label for="email">E-mail:</label>
-            <input class="neo-input" type="email" id="email" name="email" placeholder="jouw@email.nl" required>
+            <input class="neo-input" type="email" id="email" name="email" autocomplete="email" placeholder="jouw@email.nl" required>
 
             <label for="message">Bericht:</label>
             <textarea class="neo-input" id="message" name="message" rows="5" placeholder="Schrijf je bericht..." required></textarea>
 
             <button type="submit" style="width:100%; padding:14px; font-size:1rem; font-weight:700; cursor:pointer; border-radius:12px;">✉️ Verstuur Bericht</button>
+            <p class="form-privacy">Je naam, e-mailadres en bericht worden via Formspree verstuurd zodat ik op je bericht kan reageren. Ik gebruik deze gegevens nergens anders voor.</p>
         </form>
 
         <section class="contact-youtube" aria-labelledby="youtube-heading">

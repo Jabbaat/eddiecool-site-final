@@ -42,13 +42,14 @@
 
         <script src="site-layout.js"></script>
 
+    <main id="main-content">
     <h1>ℹ️ Over Eddiecool</h1>
     <p>Ik ben Eddie, en mijn drang om te creëren stopt eigenlijk nooit. Mijn wortels liggen diep in film, video-editing en muziek, maar de echte vonk sloeg over toen AI die werelden begon te raken. Deze speelplaats is mijn digitale canvas. Ik bouw alles via 'Vibe Coding' — een intuïtief proces waarbij esthetiek, gevoel en natuurlijke taal de code dicteren in plaats van starre regels. Geen lange theorieën, maar direct de nieuwste AI-ontwikkelingen visueel en hoorbaar maken.</p>
 
     <div class="single-project">
-      <img src="images/video-thumbnail.jpg" alt="Eddiecool Introductie Miniatuur" class="video-poster" id="about-video-thumbnail">
-      <button class="custom-play-button" id="about-custom-play">&#9658;</button>
-      <video id="about-video-player" controls>
+      <img src="images/video-thumbnail.jpg" alt="Voorbeeldafbeelding van de Eddiecool-introductievideo" class="video-poster" id="about-video-thumbnail" width="615" height="615" decoding="async">
+      <button type="button" class="custom-play-button" id="about-custom-play" aria-label="Speel introductievideo af">&#9658;</button>
+      <video id="about-video-player" controls preload="none" width="615" height="615">
         <source src="video/eddiecool_intro.mp4" type="video/mp4">
         Je browser ondersteunt de videotag niet.
       </video>
@@ -58,6 +59,7 @@
         <a href="projects.html" class="neo-btn neo-btn-accent">✨ Bekijk mijn projecten</a>
         <a href="contact.html" class="neo-btn">📧 Neem contact op</a>
     </div>
+    </main>
 
     <script>
 
@@ -68,19 +70,16 @@
             const videoAbout = document.getElementById("about-video-player");
 
             if (playBtnAbout && thumbnailAbout && videoAbout) {
-                playBtnAbout.addEventListener("click", function () {
+                function startAboutVideo() {
                     thumbnailAbout.style.display = "none";
                     playBtnAbout.style.display = "none";
                     videoAbout.style.display = "block";
                     videoAbout.play();
-                });
+                    videoAbout.focus();
+                }
 
-                thumbnailAbout.addEventListener("click", function () {
-                    thumbnailAbout.style.display = "none";
-                    playBtnAbout.style.display = "none";
-                    videoAbout.style.display = "block";
-                    videoAbout.play();
-                });
+                playBtnAbout.addEventListener("click", startAboutVideo);
+                thumbnailAbout.addEventListener("click", startAboutVideo);
             }
         });
     </script>

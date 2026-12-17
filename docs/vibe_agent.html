@@ -244,6 +244,49 @@
 
         /* Verberg standaard op desktop */
 
+        @media (max-width: 1120px) {
+
+            /* MENU LOGICA */
+            .hamburger {
+                display: block;
+                cursor: pointer;
+                font-size: 2rem;
+                color: var(--vibe-black);
+                margin-left: auto;
+            }
+
+            .menu {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                background-color: var(--vibe-white);
+                position: absolute;
+                top: 80px;
+                left: 0;
+                border-bottom: 4px solid var(--vibe-black);
+                border-top: 4px solid var(--vibe-black);
+                z-index: 1000;
+                padding: 0;
+            }
+
+            .menu.active {
+                display: flex;
+            }
+
+            .menu li {
+                text-align: center;
+                padding: 15px;
+                border-bottom: 1px solid #eee;
+            }
+
+            .menu li a {
+                font-size: 1.2rem;
+                font-weight: bold;
+                color: var(--vibe-black);
+                text-decoration: none;
+            }
+        }
+
         @media (max-width: 768px) {
 
             /* Layout aanpassingen */
@@ -263,51 +306,6 @@
             .agent-content-container {
                 padding: 15px;
                 margin-top: 20px;
-            }
-
-            /* MENU LOGICA */
-            .hamburger {
-                display: block;
-                /* Toon knop op mobiel */
-                cursor: pointer;
-                font-size: 2rem;
-                color: var(--vibe-black);
-                margin-left: auto;
-                /* Duw naar rechts */
-            }
-
-            .menu {
-                display: none;
-                /* Verberg menu items standaard */
-                flex-direction: column;
-                width: 100%;
-                background-color: var(--vibe-white);
-                position: absolute;
-                top: 80px;
-                /* Pas aan op basis van je navbar hoogte */
-                left: 0;
-                border-bottom: 4px solid var(--vibe-black);
-                border-top: 4px solid var(--vibe-black);
-                z-index: 1000;
-                padding: 0;
-            }
-
-            .menu.active {
-                display: flex;
-                /* TOON menu als class 'active' er is */
-            }
-
-            .menu li {
-                text-align: center;
-                padding: 15px;
-                border-bottom: 1px solid #eee;
-            }
-
-            .menu li a {
-                font-size: 1.2rem;
-                font-weight: bold;
-                color: var(--vibe-black);
-                text-decoration: none;
             }
         }
     </style>

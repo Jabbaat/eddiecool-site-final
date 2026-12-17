@@ -226,6 +226,8 @@
         /* local video hidden by default */
         .card-video-wrap video { display: none; }
 
+        .card-video-wrap .custom-play-button:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; background: rgba(168,85,247,0.85); }
+        @media (prefers-reduced-motion: reduce) { .card-video-wrap .custom-play-button, .project-card, .project-card:hover { animation: none; transition: none; transform: none; } }
         @media (max-width: 700px) {
             .project-grid { grid-template-columns: 1fr; }
         }
@@ -286,13 +288,10 @@
 
                 <!-- Snowboard vibes -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/ZhAsFPMLF8Y?si=9xfiLAJ65edkkq0d"
-                            title="Snowboard vibes"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="ZhAsFPMLF8Y" data-yt-title="Snowboard vibes">
+                        <img src="https://i.ytimg.com/vi/ZhAsFPMLF8Y/hqdefault.jpg" alt="Voorbeeldafbeelding van video Snowboard vibes" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video Snowboard vibes af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/ZhAsFPMLF8Y" title="Snowboard vibes" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>Snowboard Vibes</h3>
@@ -303,13 +302,10 @@
 
                 <!-- QCO Kerstfilm 2025 -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/4EcpX8u8f9o?si=SEIf2xA9pKHf5Y7x"
-                            title="QCO Kerstfilm 2025"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="4EcpX8u8f9o" data-yt-title="QCO Kerstfilm 2025">
+                        <img src="https://i.ytimg.com/vi/4EcpX8u8f9o/hqdefault.jpg" alt="Voorbeeldafbeelding van video QCO Kerstfilm 2025" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video QCO Kerstfilm 2025 af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/4EcpX8u8f9o" title="QCO Kerstfilm 2025" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>QCO Kerstfilm 2025</h3>
@@ -320,13 +316,10 @@
 
                 <!-- Downhill Adventure -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/n9TO-XzJVqU?si=TogbsDydQuLGOFu0"
-                            title="Downhill Adventure"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="n9TO-XzJVqU" data-yt-title="Downhill Adventure">
+                        <img src="https://i.ytimg.com/vi/n9TO-XzJVqU/hqdefault.jpg" alt="Voorbeeldafbeelding van video Downhill Adventure" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video Downhill Adventure af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/n9TO-XzJVqU" title="Downhill Adventure" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>Downhill Adventure</h3>
@@ -338,13 +331,10 @@
 
                 <!-- Earth's Last Stand -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/q-GimIFeehA?si=dnSKINDVpyp7zf2L"
-                            title="Earth's Last Stand"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="q-GimIFeehA" data-yt-title="Earth's Last Stand">
+                        <img src="https://i.ytimg.com/vi/q-GimIFeehA/hqdefault.jpg" alt="Voorbeeldafbeelding van video Earth's Last Stand" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video Earth's Last Stand af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/q-GimIFeehA" title="Earth's Last Stand" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>Earth's Last Stand</h3>
@@ -355,13 +345,10 @@
 
                 <!-- The Power of AI -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/9aCLiXAYFyQ"
-                            title="The Power of AI"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="9aCLiXAYFyQ" data-yt-title="The Power of AI">
+                        <img src="https://i.ytimg.com/vi/9aCLiXAYFyQ/hqdefault.jpg" alt="Voorbeeldafbeelding van video The Power of AI" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video The Power of AI af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/9aCLiXAYFyQ" title="The Power of AI" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>The Power of AI</h3>
@@ -387,13 +374,10 @@
 
                 <!-- Alice in Matrix land -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/sh3dTfsv4Sg?si=0luoyzozwiSmj4RA"
-                            title="Alice in Matrix land"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="sh3dTfsv4Sg" data-yt-title="Alice in Matrix land">
+                        <img src="https://i.ytimg.com/vi/sh3dTfsv4Sg/hqdefault.jpg" alt="Voorbeeldafbeelding van video Alice in Matrix land" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video Alice in Matrix land af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/sh3dTfsv4Sg" title="Alice in Matrix land" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>Alice in Matrix Land</h3>
@@ -404,13 +388,10 @@
 
                 <!-- Synthetic Genesis -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/JSoUqVCTTxA?si=xwgiHhILbvmfZcEG"
-                            title="Synthetic Genesis"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="JSoUqVCTTxA" data-yt-title="Synthetic Genesis">
+                        <img src="https://i.ytimg.com/vi/JSoUqVCTTxA/hqdefault.jpg" alt="Voorbeeldafbeelding van video Synthetic Genesis" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video Synthetic Genesis af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/JSoUqVCTTxA" title="Synthetic Genesis" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>Synthetic Genesis</h3>
@@ -421,13 +402,10 @@
 
                 <!-- Glitch in de Matrix -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/sn-cg2RZFAk?si=t7r5Or8OchQjIXl8"
-                            title="Glitch in de Matrix"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="sn-cg2RZFAk" data-yt-title="Glitch in de Matrix">
+                        <img src="https://i.ytimg.com/vi/sn-cg2RZFAk/hqdefault.jpg" alt="Voorbeeldafbeelding van video Glitch in de Matrix" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video Glitch in de Matrix af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/sn-cg2RZFAk" title="Glitch in de Matrix" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>Glitch in de Matrix</h3>
@@ -438,13 +416,10 @@
 
                 <!-- Surrealistische droom -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/6jPBcRhPZhA?si=oBQn8HWzM8pYOhjg"
-                            title="Surrealistische droom"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="6jPBcRhPZhA" data-yt-title="Surrealistische droom">
+                        <img src="https://i.ytimg.com/vi/6jPBcRhPZhA/hqdefault.jpg" alt="Voorbeeldafbeelding van video Surrealistische droom" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video Surrealistische droom af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/6jPBcRhPZhA" title="Surrealistische droom" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>Surrealistische Droom</h3>
@@ -455,13 +430,10 @@
 
                 <!-- The Architecture of Time -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/622yyFNpSdE?si=93w8VIkohGDBflDP"
-                            title="The Architecture of Time"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="622yyFNpSdE" data-yt-title="The Architecture of Time">
+                        <img src="https://i.ytimg.com/vi/622yyFNpSdE/hqdefault.jpg" alt="Voorbeeldafbeelding van video The Architecture of Time" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video The Architecture of Time af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/622yyFNpSdE" title="The Architecture of Time" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>The Architecture of Time</h3>
@@ -472,13 +444,10 @@
 
                 <!-- AI Dance -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/x248m-ugOyY?si=cQ7A15d5oCZRaYdv"
-                            title="AI Dance"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="x248m-ugOyY" data-yt-title="AI Dance">
+                        <img src="https://i.ytimg.com/vi/x248m-ugOyY/hqdefault.jpg" alt="Voorbeeldafbeelding van video AI Dance" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video AI Dance af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/x248m-ugOyY" title="AI Dance" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>AI Dance</h3>
@@ -489,13 +458,10 @@
 
                 <!-- AI Slapstick Surrealisme -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/rFMIB5VvkuU?si=FBrd28yCCOsf9y5k"
-                            title="AI Slapstick Surrealisme"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="rFMIB5VvkuU" data-yt-title="AI Slapstick Surrealisme">
+                        <img src="https://i.ytimg.com/vi/rFMIB5VvkuU/hqdefault.jpg" alt="Voorbeeldafbeelding van video AI Slapstick Surrealisme" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video AI Slapstick Surrealisme af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/rFMIB5VvkuU" title="AI Slapstick Surrealisme" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>AI Slapstick Surrealisme</h3>
@@ -506,13 +472,10 @@
 
                 <!-- AI Surrealisme -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/eor9w8reS4s?si=6KJBIW3SPqxU2EAN"
-                            title="AI Surrealisme"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="eor9w8reS4s" data-yt-title="AI Surrealisme">
+                        <img src="https://i.ytimg.com/vi/eor9w8reS4s/hqdefault.jpg" alt="Voorbeeldafbeelding van video AI Surrealisme" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video AI Surrealisme af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/eor9w8reS4s" title="AI Surrealisme" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>AI Surrealisme</h3>
@@ -523,13 +486,10 @@
 
                 <!-- Het Tijdportaal der Fantasie -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/eTW3ffeO7_M"
-                            title="Het Tijdportaal der Fantasie"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="eTW3ffeO7_M" data-yt-title="Het Tijdportaal der Fantasie">
+                        <img src="https://i.ytimg.com/vi/eTW3ffeO7_M/hqdefault.jpg" alt="Voorbeeldafbeelding van video Het Tijdportaal der Fantasie" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video Het Tijdportaal der Fantasie af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/eTW3ffeO7_M" title="Het Tijdportaal der Fantasie" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>Het Tijdportaal der Fantasie</h3>
@@ -540,13 +500,10 @@
 
                 <!-- De Reiziger -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/BoUBkd2S9j8?si=Nxml5fkyFRd_12yh"
-                            title="De reiziger"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="BoUBkd2S9j8" data-yt-title="De reiziger">
+                        <img src="https://i.ytimg.com/vi/BoUBkd2S9j8/hqdefault.jpg" alt="Voorbeeldafbeelding van video De reiziger" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video De reiziger af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/BoUBkd2S9j8" title="De reiziger" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>De Reiziger</h3>
@@ -557,12 +514,10 @@
 
                 <!-- Morph Faces -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/J8y8P3CI3iE"
-                            title="Morph Faces"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="J8y8P3CI3iE" data-yt-title="Morph Faces">
+                        <img src="https://i.ytimg.com/vi/J8y8P3CI3iE/hqdefault.jpg" alt="Voorbeeldafbeelding van video Morph Faces" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video Morph Faces af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/J8y8P3CI3iE" title="Morph Faces" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>Morph Faces</h3>
@@ -588,13 +543,10 @@
 
                 <!-- Retro Groove -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/FpS_QGNMYvg?si=a6k30jyJ3Jh03AhM"
-                            title="Retro Groove"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="FpS_QGNMYvg" data-yt-title="Retro Groove">
+                        <img src="https://i.ytimg.com/vi/FpS_QGNMYvg/hqdefault.jpg" alt="Voorbeeldafbeelding van video Retro Groove" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video Retro Groove af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/FpS_QGNMYvg" title="Retro Groove" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>Retro Groove</h3>
@@ -605,13 +557,10 @@
 
                 <!-- Disco Dance -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/1AE2vdNydXg"
-                            title="Disco Dance"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="1AE2vdNydXg" data-yt-title="Disco Dance">
+                        <img src="https://i.ytimg.com/vi/1AE2vdNydXg/hqdefault.jpg" alt="Voorbeeldafbeelding van video Disco Dance" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video Disco Dance af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/1AE2vdNydXg" title="Disco Dance" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>Disco Dance</h3>
@@ -622,12 +571,10 @@
 
                 <!-- Modern Dance -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/hCoEm4-9SOs"
-                            title="Modern Dance"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="hCoEm4-9SOs" data-yt-title="Modern Dance">
+                        <img src="https://i.ytimg.com/vi/hCoEm4-9SOs/hqdefault.jpg" alt="Voorbeeldafbeelding van video Modern Dance" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video Modern Dance af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/hCoEm4-9SOs" title="Modern Dance" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>Modern Dance</h3>
@@ -638,13 +585,10 @@
 
                 <!-- Forces of the Galaxy -->
                 <div class="project-card">
-                    <div class="card-video-wrap">
-                        <iframe src="https://www.youtube.com/embed/oy21lmOaQ1s?si=9vnEbT0gIMfLjvkt"
-                            title="Forces of the Galaxy"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allowfullscreen></iframe>
+                    <div class="card-video-wrap yt-facade" data-yt-id="oy21lmOaQ1s" data-yt-title="Forces of the Galaxy">
+                        <img src="https://i.ytimg.com/vi/oy21lmOaQ1s/hqdefault.jpg" alt="Voorbeeldafbeelding van video Forces of the Galaxy" class="video-poster" width="480" height="360" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button yt-play-btn" aria-label="Speel YouTube-video Forces of the Galaxy af">▶</button>
+                        <noscript><iframe src="https://www.youtube.com/embed/oy21lmOaQ1s" title="Forces of the Galaxy" loading="lazy" allowfullscreen></iframe></noscript>
                     </div>
                     <div class="card-body">
                         <h3>Forces of the Galaxy</h3>
@@ -671,9 +615,9 @@
                 <!-- Yoda's Wijsheid -->
                 <div class="project-card">
                     <div class="card-video-wrap" style="position:relative; overflow:hidden; background:#0a0a0a;">
-                        <img src="images/yoda-thumb.jpg" alt="Yoda Miniatuur" class="video-poster" id="thumbnail1">
-                        <button class="custom-play-button" id="play1">▶</button>
-                        <video id="video1" controls>
+                        <img src="images/yoda-thumb.jpg" alt="Voorbeeldafbeelding van Yoda's Wijsheid" class="video-poster" id="thumbnail1" width="2208" height="1248" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button" id="play1" aria-label="Speel video Yoda's Wijsheid af">▶</button>
+                        <video id="video1" controls preload="none" loading="lazy" width="1280" height="720">
                             <source src="video/yoda_video.mp4" type="video/mp4">
                             Je browser ondersteunt de videotag niet.
                         </video>
@@ -688,9 +632,9 @@
                 <!-- Grappige Horror -->
                 <div class="project-card">
                     <div class="card-video-wrap" style="position:relative; overflow:hidden; background:#0a0a0a;">
-                        <img src="images/funnyhorror-tumb.jpg" alt="Grappige Horror Miniatuur" class="video-poster" id="thumbnail2">
-                        <button class="custom-play-button" id="play2">▶</button>
-                        <video id="video2" controls>
+                        <img src="images/funnyhorror-tumb.jpg" alt="Voorbeeldafbeelding van Grappige Horror" class="video-poster" id="thumbnail2" width="512" height="512" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button" id="play2" aria-label="Speel video Grappige Horror af">▶</button>
+                        <video id="video2" controls preload="none" loading="lazy" width="1280" height="720">
                             <source src="video/funnyhorror_video.mp4" type="video/mp4">
                             Je browser ondersteunt de videotag niet.
                         </video>
@@ -705,9 +649,9 @@
                 <!-- ANGST -->
                 <div class="project-card">
                     <div class="card-video-wrap" style="position:relative; overflow:hidden; background:#0a0a0a;">
-                        <img src="images/fear-thumb.jpg" alt="Angst Miniatuur" class="video-poster" id="thumbnail3">
-                        <button class="custom-play-button" id="play3">▶</button>
-                        <video id="video3" controls>
+                        <img src="images/fear-thumb.jpg" alt="Voorbeeldafbeelding van ANGST" class="video-poster" id="thumbnail3" width="512" height="512" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button" id="play3" aria-label="Speel video ANGST af">▶</button>
+                        <video id="video3" controls preload="none" loading="lazy" width="1280" height="720">
                             <source src="video/fear_video.mp4" type="video/mp4">
                             Je browser ondersteunt de videotag niet.
                         </video>
@@ -722,9 +666,9 @@
                 <!-- Western Confrontatie -->
                 <div class="project-card">
                     <div class="card-video-wrap" style="position:relative; overflow:hidden; background:#0a0a0a;">
-                        <img src="images/western-thumb.jpg" alt="Western Miniatuur" class="video-poster" id="thumbnail4">
-                        <button class="custom-play-button" id="play4">▶</button>
-                        <video id="video4" controls>
+                        <img src="images/western-thumb.jpg" alt="Voorbeeldafbeelding van Western Confrontatie" class="video-poster" id="thumbnail4" width="512" height="512" loading="lazy" decoding="async">
+                        <button type="button" class="custom-play-button" id="play4" aria-label="Speel video Western Confrontatie af">▶</button>
+                        <video id="video4" controls preload="none" loading="lazy" width="1280" height="720">
                             <source src="video/western_video.mp4" type="video/mp4">
                             Je browser ondersteunt de videotag niet.
                         </video>
@@ -749,6 +693,28 @@
 
 <script>
 
+    /* Klik-om-te-laden YouTube-embeds (laadt speler pas wanneer nodig) */
+    document.querySelectorAll('.yt-facade').forEach(function (wrap) {
+        var id = wrap.getAttribute('data-yt-id');
+        var title = wrap.getAttribute('data-yt-title') || 'YouTube-video';
+        var btn = wrap.querySelector('.yt-play-btn');
+        var img = wrap.querySelector('img.video-poster');
+        function activate() {
+            if (wrap.querySelector('iframe')) return;
+            var iframe = document.createElement('iframe');
+            iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0';
+            iframe.title = title;
+            iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+            iframe.allowFullscreen = true;
+            wrap.innerHTML = '';
+            wrap.appendChild(iframe);
+            iframe.focus();
+        }
+        if (btn) btn.addEventListener('click', activate);
+        if (img) img.addEventListener('click', activate);
+    });
+
     /* Local video play buttons */
     function setupVideo(thumbnailId, playBtnId, videoId) {
         const thumbnail = document.getElementById(thumbnailId);
@@ -760,6 +726,7 @@
                 playBtn.style.display   = 'none';
                 video.style.display     = 'block';
                 video.play();
+                video.focus();
             }
             playBtn.addEventListener('click', startPlay);
             thumbnail.addEventListener('click', startPlay);
