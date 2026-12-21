@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#1a1a1a">
     <title>AI Apps vibe-coding | Eddiecool</title>
     <meta name="description"
-        content="Ontdek interactieve AI Apps gebouwd met Vibe Coding: Zonnestelsel Verkenner, Spirograaf 3D Studio, Polyritme Machine en Periodiek Systeem, plus het Vibe Coding Manifest.">
+        content="Ontdek interactieve AI Apps gebouwd met Vibe Coding: Eddiecool Audio Studio, Zonnestelsel Verkenner, Spirograaf 3D Studio, Polyritme Machine en Periodiek Systeem, plus het Vibe Coding Manifest.">
 
     <link
         href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
@@ -205,6 +205,43 @@
         .project-card:hover .card-tags li {
             color: var(--copper-accent);
             border-color: rgba(200, 127, 76, 0.35);
+        }
+
+        .project-card-featured {
+            grid-column: 1 / -1;
+            border: 1px solid rgba(200, 127, 76, 0.28);
+            background: linear-gradient(145deg, rgba(200, 127, 76, 0.08), var(--slate-surface) 45%);
+        }
+
+        .project-card-featured::before {
+            opacity: 0.9;
+        }
+
+        .featured-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin: 0 auto 1rem;
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--neon-amber);
+            background: var(--slate-bg);
+            border: 1px solid rgba(255, 183, 3, 0.35);
+            box-shadow: var(--neo-inset);
+        }
+
+        .card-icon-img {
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            margin: 0 auto 1.25rem;
+            display: block;
+            box-shadow: var(--neo-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .project-button {
@@ -919,6 +956,22 @@
             </div>
 
             <section class="ai-apps-list">
+
+                <div class="project-card project-card-featured">
+                    <div>
+                        <span class="featured-badge">★ Nieuw · Stand-alone Studio App</span>
+                        <img src="./audio-studio/icon-192.png" alt="Eddiecool Audio Studio Bauhaus icoon" class="card-icon-img" width="64" height="64">
+                        <h3>Eddiecool Audio Studio</h3>
+                        <ul class="card-tags">
+                            <li>Speler &amp; Lyrics</li>
+                            <li>Video Ripper</li>
+                            <li>Waveform Editor</li>
+                            <li>Bauhaus · Offline PWA</li>
+                        </ul>
+                        <p>Drie audiogereedschappen in één stand-alone web-app: speel je lokale muziekbibliotheek met gesynchroniseerde LRC-lyrics en visualizer, rip geluid uit video's met lokale FFmpeg.wasm en knip fragmenten met fades op een interactieve 180-balken golfvorm. Alles draait 100% privé in je eigen browser.</p>
+                    </div>
+                    <a href="./audio-studio/" class="project-button">Open Audio Studio</a>
+                </div>
 
                 <div class="project-card">
                     <span class="card-icon">🪐</span>
