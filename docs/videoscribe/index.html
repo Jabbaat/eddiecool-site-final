@@ -309,18 +309,19 @@
           <fieldset class="choice-group">
             <legend>Ondertitel-methode</legend>
             <div class="pill-row">
-              <label class="pill-radio" for="submode-soft">
-                <input id="submode-soft" type="radio" name="subtitleMode" value="soft" checked>
-                <span>Ondertitelspoor (razendsnel, verliesvrij via FFmpeg.wasm)</span>
-              </label>
               <label class="pill-radio" for="submode-burn">
-                <input id="submode-burn" type="radio" name="subtitleMode" value="burn">
-                <span>Ingebrand in beeld (realtime browser-render)</span>
+                <input id="submode-burn" type="radio" name="subtitleMode" value="burn" checked>
+                <span>Ingebrand in beeld (altijd zichtbaar in elke speler)</span>
+              </label>
+              <label class="pill-radio" for="submode-soft">
+                <input id="submode-soft" type="radio" name="subtitleMode" value="soft">
+                <span>Ondertitelspoor (aan/uit via CC-knop in bijv. VLC)</span>
               </label>
             </div>
+            <p class="file-summary">Tip: <strong>Ingebrand in beeld</strong> toont ondertitels direct in Windows Mediaspeler, WhatsApp en social media. Bij <em>Ondertitelspoor</em> moet je CC in je speler aanzetten.</p>
           </fieldset>
 
-          <fieldset id="burn-style-group" class="choice-group" hidden>
+          <fieldset id="burn-style-group" class="choice-group">
             <legend>Opmaak ingebrande ondertitels</legend>
             <div class="style-controls-grid">
               <label class="select-field" for="export-style-preset">

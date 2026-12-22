@@ -761,7 +761,7 @@
   /* -------------------- 100% Browser Video + Subtitle Export Studio -------------------- */
   function updateSubtitleStyleVisibility() {
     const selectedMode = videoExportForm.querySelector('input[name="subtitleMode"]:checked');
-    const isBurn = selectedMode && selectedMode.value === "burn";
+    const isBurn = !selectedMode || selectedMode.value === "burn";
     burnStyleGroup.hidden = !isBurn;
   }
 
@@ -798,15 +798,15 @@
 
     const preferMp4 = videoFormat === "mp4";
     const candidates = preferMp4
-      ? ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
-      : ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+      ? ["video/mp4;codecs=avc1,mp4a.40.2", "video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm"]
+      : ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm"];
     const mimeType = candidates.find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
     const recExt = mimeType.includes("mp4") ? "mp4" : "webm";
 
     const offVideo = document.createElement("video");
     offVideo.src = videoObjectUrl;
     offVideo.playsInline = true;
-    offVideo.crossOrigin = "anonymous";
+    offVideo.preload = "auto";
     await new Promise((res, rej) => {
       offVideo.onloadedmetadata = res;
       offVideo.onerror = () => rej(new Error("Kon de video niet openen voor ingebrande export."));
@@ -824,6 +824,9 @@
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) {
         audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
         const srcNode = audioCtx.createMediaElementSource(offVideo);
         const destNode = audioCtx.createMediaStreamDestination();
         srcNode.connect(destNode);
@@ -842,36 +845,36 @@
       if (e.data && e.data.size > 0) chunks.push(e.data);
     };
 
-    const drawFrame = () => {
+    const renderCurrentFrame = () => {
       ctx.drawImage(offVideo, 0, 0, canvas.width, canvas.height);
       const t = offVideo.currentTime;
       const seg = workingSegments.find((s) => t >= s.start && t <= s.end);
       if (seg && seg.text) {
-        const px = Math.max(16, Math.round((fontSize / 720) * canvas.height * 1.45));
+        const px = Math.max(18, Math.round((fontSize / 720) * canvas.height * 1.45));
         const lineHeight = Math.round(px * 1.32);
         ctx.font = `700 ${px}px "Segoe UI", system-ui, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        const maxW = canvas.width * 0.84;
+        const maxW = canvas.width * 0.86;
         const lines = wrapSubtitleLines(ctx, seg.text, maxW);
         const blockHeight = lines.length * lineHeight;
         const baseY =
           position === "top"
             ? canvas.height * 0.08 + lineHeight / 2
-            : canvas.height * 0.92 - blockHeight + lineHeight / 2;
+            : canvas.height * 0.9 - blockHeight + lineHeight / 2;
 
         if (stylePreset === "cinema") {
           const widest = Math.min(
             maxW,
             Math.max(...lines.map((l) => ctx.measureText(l).width)) + px * 1.2
           );
-          ctx.fillStyle = "rgba(10, 12, 16, 0.8)";
-          ctx.fillRect((canvas.width - widest) / 2, baseY - lineHeight * 0.55, widest, blockHeight + px * 0.25);
+          ctx.fillStyle = "rgba(10, 12, 16, 0.82)";
+          ctx.fillRect((canvas.width - widest) / 2, baseY - lineHeight * 0.55, widest, blockHeight + px * 0.28);
         }
 
-        ctx.lineWidth = Math.max(3, px * 0.14);
+        ctx.lineWidth = Math.max(3, px * 0.16);
         ctx.lineJoin = "round";
-        ctx.strokeStyle = "#0d0d0d";
+        ctx.strokeStyle = "#080808";
         ctx.fillStyle = stylePreset === "amber" ? "#ffd63b" : "#ffffff";
 
         lines.forEach((line, idx) => {
@@ -889,23 +892,38 @@
           `Ondertitels inbranden (${formatMMSS(t)} / ${formatMMSS(offVideo.duration)})…`
         );
       }
-
-      if (!offVideo.ended && !offVideo.paused) {
-        requestAnimationFrame(drawFrame);
-      }
     };
 
     const recordedPromise = new Promise((resolve) => {
       recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
     });
 
-    recorder.start(250);
     offVideo.currentTime = 0;
-    await offVideo.play();
-    drawFrame();
     await new Promise((resolve) => {
-      offVideo.onended = resolve;
+      if (offVideo.readyState >= 2) {
+        resolve();
+      } else {
+        offVideo.oncanplay = resolve;
+      }
     });
+    renderCurrentFrame();
+
+    const frameTicker = setInterval(() => {
+      if (!offVideo.ended && !offVideo.paused) {
+        renderCurrentFrame();
+      }
+    }, 33);
+
+    recorder.start(250);
+    await offVideo.play();
+    try {
+      await new Promise((resolve) => {
+        offVideo.onended = resolve;
+      });
+      renderCurrentFrame();
+    } finally {
+      clearInterval(frameTicker);
+    }
     recorder.stop();
     const rawBlob = await recordedPromise;
     if (audioCtx) {
@@ -944,7 +962,7 @@
 
     const fd = new FormData(videoExportForm);
     const videoFormat = String(fd.get("videoFormat") || "mp4");
-    const subtitleMode = String(fd.get("subtitleMode") || "soft");
+    const subtitleMode = String(fd.get("subtitleMode") || "burn");
     const stylePreset = String(exportStylePreset.value || "classic");
     const position = String(exportPosition.value || "bottom");
     const fontSize = Number(exportFontSize.value || 22);
@@ -981,7 +999,10 @@
       setExportProgress(100, "Export gereed!");
       const downloadName = `${baseName}_${suffixTag}${outExt}`;
       triggerBlobDownload(outBlob, downloadName);
-      exportStatus.textContent = `Gelukt! '${downloadName}' (${formatFileSize(outBlob.size)}) is direct in je browser gemaakt en gedownload.`;
+      exportStatus.textContent =
+        subtitleMode === "burn"
+          ? `Gelukt! '${downloadName}' (${formatFileSize(outBlob.size)}) is gedownload met permanent ingebrande ondertitels.`
+          : `Gelukt! '${downloadName}' (${formatFileSize(outBlob.size)}) is gedownload met schakelbaar ondertitelspoor (zet CC/ondertitels aan in VLC of je speler).`;
       exportStatus.hidden = false;
     } catch (err) {
       const msg = err?.message || "Exporteren van de video is mislukt.";
