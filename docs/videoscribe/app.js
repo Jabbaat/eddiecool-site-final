@@ -2,7 +2,9 @@
   "use strict";
 
   const ALLOWED_EXTENSIONS = [".mp4", ".webm", ".mov", ".m4v", ".mkv"];
-  const MAX_MB = 45;
+  const MAX_MB = 1024; // 1 GB dankzij hybride FFmpeg.wasm WORKERFS audio-extractie
+  const FFMPEG_THRESHOLD_BYTES = 45 * 1024 * 1024;
+  const BROWSER_FALLBACK_MAX_BYTES = 250 * 1024 * 1024;
   const THEME_STORAGE_KEY = "videoscribe-theme";
 
   const form = document.getElementById("transcribe-form");
@@ -47,6 +49,7 @@
   const editCounter = document.getElementById("edit-counter");
   const revertEditsBtn = document.getElementById("revert-edits-btn");
 
+  const openExportBtn = document.getElementById("open-export-btn");
   const downloadSrtBtn = document.getElementById("download-srt");
   const downloadVttBtn = document.getElementById("download-vtt");
   const downloadAssBtn = document.getElementById("download-ass");
@@ -55,17 +58,35 @@
   const copyTxtBtn = document.getElementById("copy-txt");
   const copyChaptersBtn = document.getElementById("copy-chapters");
 
+  const exportDialog = document.getElementById("export-dialog");
+  const videoExportForm = document.getElementById("video-export-form");
+  const burnStyleGroup = document.getElementById("burn-style-group");
+  const exportStylePreset = document.getElementById("export-style-preset");
+  const exportPosition = document.getElementById("export-position");
+  const exportFontSize = document.getElementById("export-font-size");
+  const exportProgressWrap = document.getElementById("export-progress-wrap");
+  const exportProgressBar = document.getElementById("export-progress-bar");
+  const exportProgressLabel = document.getElementById("export-progress-label");
+  const exportProgressPct = document.getElementById("export-progress-pct");
+  const exportError = document.getElementById("export-error");
+  const exportStatus = document.getElementById("export-status");
+  const startVideoExportBtn = document.getElementById("start-video-export-btn");
+  const exportDownloadLink = document.getElementById("export-download-link");
+
   const themeButtons = Array.from(document.querySelectorAll(".theme-btn"));
 
   let selectedFile = null;
   let videoObjectUrl = null;
   let trackObjectUrl = null;
+  let exportObjectUrl = null;
   let currentResult = null;
   let originalSegments = [];
   let workingSegments = [];
   let segmentRows = [];
   let syncTimer = null;
   let whisperWorker = null;
+  let ffmpegWorker = null;
+  let ffmpegReqSeq = 0;
 
   /* -------------------- Theme (Zilver / Studio Dark / Auto) -------------------- */
   function applyTheme(value, { persist = true } = {}) {
@@ -102,9 +123,36 @@
     applyTheme("light dark", { persist: false });
   }
 
+  /* -------------------- Dialog light-dismiss fallback -------------------- */
+  if (!("closedBy" in HTMLDialogElement.prototype) && exportDialog) {
+    const isOutside = (e, dialog) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    exportDialog.addEventListener("pointerdown", (e) => {
+      pressedOutside = isOutside(e, exportDialog);
+    });
+    exportDialog.addEventListener("pointerup", (e) => {
+      if (pressedOutside && isOutside(e, exportDialog)) {
+        exportDialog.close();
+      }
+    });
+  }
+
+  if (exportDialog) {
+    exportDialog.addEventListener("close", () => {
+      exportDialog.returnValue = "";
+    });
+  }
+
   /* -------------------- Formatting & Client-side Export Builders -------------------- */
   function formatFileSize(bytes) {
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    const mb = bytes / (1024 * 1024);
+    if (mb >= 1024) {
+      return `${(mb / 1024).toFixed(2)} GB`;
+    }
+    return `${mb.toFixed(1)} MB`;
   }
 
   function formatMMSS(seconds) {
@@ -155,7 +203,14 @@
     return lines.join("\n");
   }
 
-  function buildAssFromSegments(segments) {
+  function buildAssFromSegments(segments, presetKey = "classic", fontSize = 22, position = "bottom") {
+    const presets = {
+      classic: { primary: "&H00FFFFFF", outline: "&H00121212", back: "&H80000000", borderStyle: 1, outlineW: 2.2, shadow: 1.2 },
+      cinema: { primary: "&H00F8FAFC", outline: "&HBF0A0C10", back: "&HBF0A0C10", borderStyle: 3, outlineW: 6, shadow: 0 },
+      amber: { primary: "&H003BD6FF", outline: "&H000D0D0D", back: "&H88000000", borderStyle: 1, outlineW: 2.4, shadow: 1.5 },
+    };
+    const p = presets[presetKey] || presets.classic;
+    const align = position === "top" ? 8 : 2;
     const lines = [
       "[Script Info]",
       "ScriptType: v4.00+",
@@ -166,7 +221,7 @@
       "",
       "[V4+ Styles]",
       "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-      "Style: Default,Segoe UI,22,&H00FFFFFF,&H000000FF,&H00121212,&H80000000,-1,0,0,0,100,100,0,0,1,2.2,1.2,2,48,48,26,1",
+      `Style: Default,Segoe UI,${fontSize},${p.primary},&H000000FF,${p.outline},${p.back},-1,0,0,0,100,100,0,0,${p.borderStyle},${p.outlineW},${p.shadow},${align},48,48,26,1`,
       "",
       "[Events]",
       "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
@@ -225,7 +280,7 @@
       `Welkom bij de client-side demo van ${stem}.`,
       "Deze webversie draait 100% in je browser zonder enige server-upload.",
       "Klik op een tijdcode links om direct naar dat moment in de video te springen.",
-      "Bewerk een regel inline en exporteer daarna direct naar .srt, .vtt, .txt of .json.",
+      "Bewerk een regel inline en exporteer daarna je video of ondertitels via Exporteer Video.",
     ];
     return lines.map((text, idx) => {
       const start = Number((idx * step).toFixed(2));
@@ -265,7 +320,20 @@
     if (label) progressLabel.textContent = label;
   }
 
+  function setExportProgress(pct, label) {
+    if (pct === null) {
+      exportProgressWrap.hidden = true;
+      return;
+    }
+    exportProgressWrap.hidden = false;
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    exportProgressBar.value = clamped;
+    exportProgressPct.textContent = `${clamped}%`;
+    if (label) exportProgressLabel.textContent = label;
+  }
+
   function setExportEnabled(enabled) {
+    openExportBtn.disabled = !enabled;
     downloadSrtBtn.disabled = !enabled;
     downloadVttBtn.disabled = !enabled;
     downloadAssBtn.disabled = !enabled;
@@ -285,8 +353,8 @@
     if (file.size === 0) return "Dit videobestand is leeg (0 bytes).";
     if (file.size > MAX_MB * 1024 * 1024) {
       return (
-        `Bestand is te groot voor de browser-versie (${formatFileSize(file.size)}). ` +
-        `Gebruik een video tot maximaal ${MAX_MB} MB voor vlotte verwerking in het browsergeheugen.`
+        `Bestand is te groot voor de webversie (${formatFileSize(file.size)}). ` +
+        `Maximaal 1 GB (${MAX_MB} MB) op desktop (op mobiel bij voorkeur tot ~200 MB).`
       );
     }
     return null;
@@ -308,15 +376,53 @@
     const hasWebGpu = typeof navigator !== "undefined" && "gpu" in navigator;
     apiBadge.classList.add("is-ready");
     apiBadgeText.textContent = hasWebGpu
-      ? `100% Browser · Whisper WebGPU klaar · max ${MAX_MB} MB`
-      : `100% Browser · Whisper WASM klaar · max ${MAX_MB} MB`;
+      ? "100% Browser · Whisper WebGPU + FFmpeg.wasm · max 1 GB"
+      : "100% Browser · Whisper WASM + FFmpeg.wasm · max 1 GB";
   }
 
   form.querySelectorAll('input[name="mode"]').forEach((radio) => {
     radio.addEventListener("change", updateEngineKpi);
   });
 
-  /* -------------------- Video Preview & 16 kHz Browser Audio Extraction -------------------- */
+  /* -------------------- Shared FFmpeg.wasm Worker RPC -------------------- */
+  function runFfmpegWorkerRequest(payload, onProgress) {
+    return new Promise((resolve, reject) => {
+      if (!ffmpegWorker) {
+        ffmpegWorker = new Worker("./ffmpeg-audio-worker.js", { type: "module" });
+      }
+      const requestId = ++ffmpegReqSeq;
+
+      const handleMessage = (event) => {
+        const msg = event.data || {};
+        if (msg.requestId && msg.requestId !== requestId) return;
+        if (msg.status === "loading" || msg.status === "extracting" || msg.status === "exporting") {
+          if (onProgress) onProgress(msg.progress ?? 20, msg.message || "Bezig…");
+        } else if (msg.status === "complete") {
+          cleanup();
+          resolve(msg);
+        } else if (msg.status === "error") {
+          cleanup();
+          reject(new Error(msg.error || "FFmpeg.wasm verwerking mislukt."));
+        }
+      };
+      const handleError = (err) => {
+        cleanup();
+        ffmpegWorker = null;
+        reject(new Error(err?.message || "Kon FFmpeg.wasm worker niet laden."));
+      };
+      const cleanup = () => {
+        if (!ffmpegWorker) return;
+        ffmpegWorker.removeEventListener("message", handleMessage);
+        ffmpegWorker.removeEventListener("error", handleError);
+      };
+
+      ffmpegWorker.addEventListener("message", handleMessage);
+      ffmpegWorker.addEventListener("error", handleError);
+      ffmpegWorker.postMessage({ ...payload, requestId });
+    });
+  }
+
+  /* -------------------- Video Preview & 16 kHz Hybride Audio Extraction -------------------- */
   function attachVideoPreview(file) {
     if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
     videoObjectUrl = URL.createObjectURL(file);
@@ -327,9 +433,10 @@
     stageLed.classList.remove("is-active");
 
     const sizeLabel = formatFileSize(file.size);
-    fileSummary.textContent = `${file.name} (${sizeLabel})`;
+    const largeTag = file.size > FFMPEG_THRESHOLD_BYTES ? " · FFmpeg.wasm WORKERFS" : "";
+    fileSummary.textContent = `${file.name} (${sizeLabel}${largeTag})`;
     kpiFile.textContent = file.name;
-    kpiFileSub.textContent = `${sizeLabel} · klaar voor browser-transcriptie`;
+    kpiFileSub.textContent = `${sizeLabel}${largeTag}`;
   }
 
   videoPlayer.addEventListener("loadedmetadata", () => {
@@ -353,7 +460,15 @@
     stageLed.classList.remove("is-active");
   });
 
-  async function extractAudio16kHz(file) {
+  async function extractAudioWithFfmpegWorker(file) {
+    const res = await runFfmpegWorkerRequest({ action: "extract-audio", file }, (pct, message) => {
+      const mapped = Math.max(5, Math.min(48, Math.round(pct * 0.48)));
+      setProgress(mapped, message);
+    });
+    return { samples: res.samples, duration: res.duration };
+  }
+
+  async function extractAudioInBrowser(file) {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) {
       throw new Error("Je browser ondersteunt geen Web Audio API voor audio-extractie.");
@@ -394,6 +509,26 @@
     };
   }
 
+  async function extractAudio16kHz(file) {
+    if (file.size > FFMPEG_THRESHOLD_BYTES) {
+      try {
+        return await extractAudioWithFfmpegWorker(file);
+      } catch (ffmpegErr) {
+        if (file.size <= BROWSER_FALLBACK_MAX_BYTES) {
+          showStatus("FFmpeg.wasm niet beschikbaar — probeert directe browser-audio decodering…");
+          return extractAudioInBrowser(file);
+        }
+        throw ffmpegErr;
+      }
+    }
+    try {
+      return await extractAudioInBrowser(file);
+    } catch {
+      showStatus("Browser kon dit audioformaat niet direct decoderen — schakelt over op FFmpeg.wasm…");
+      return extractAudioWithFfmpegWorker(file);
+    }
+  }
+
   function runWhisperInWorker(samples, language, duration) {
     return new Promise((resolve, reject) => {
       if (!whisperWorker) {
@@ -431,7 +566,7 @@
 
       whisperWorker.addEventListener("message", handleMessage);
       whisperWorker.addEventListener("error", handleError);
-      whisperWorker.postMessage({ audio: samples, language, duration });
+      whisperWorker.postMessage({ audio: samples, language, duration }, [samples.buffer]);
     });
   }
 
@@ -608,6 +743,298 @@
     URL.revokeObjectURL(url);
   }
 
+  function triggerBlobDownload(blob, downloadName) {
+    if (exportObjectUrl) URL.revokeObjectURL(exportObjectUrl);
+    exportObjectUrl = URL.createObjectURL(blob);
+    exportDownloadLink.href = exportObjectUrl;
+    exportDownloadLink.download = downloadName;
+    exportDownloadLink.hidden = false;
+
+    const link = document.createElement("a");
+    link.href = exportObjectUrl;
+    link.download = downloadName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  /* -------------------- 100% Browser Video + Subtitle Export Studio -------------------- */
+  function updateSubtitleStyleVisibility() {
+    const selectedMode = videoExportForm.querySelector('input[name="subtitleMode"]:checked');
+    const isBurn = selectedMode && selectedMode.value === "burn";
+    burnStyleGroup.hidden = !isBurn;
+  }
+
+  videoExportForm.querySelectorAll('input[name="subtitleMode"]').forEach((radio) => {
+    radio.addEventListener("change", updateSubtitleStyleVisibility);
+  });
+  updateSubtitleStyleVisibility();
+
+  function wrapSubtitleLines(ctx, text, maxWidth) {
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    const lines = [];
+    let current = words[0];
+    for (let i = 1; i < words.length; i += 1) {
+      const candidate = `${current} ${words[i]}`;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate;
+      } else {
+        lines.push(current);
+        current = words[i];
+      }
+    }
+    lines.push(current);
+    return lines.slice(0, 3);
+  }
+
+  async function exportBurnedVideoInBrowser(videoFormat, stylePreset, position, fontSize) {
+    if (!selectedFile || !videoObjectUrl) {
+      throw new Error("Laad eerst een echt videobestand in voordat je een video exporteert.");
+    }
+    if (typeof MediaRecorder === "undefined") {
+      throw new Error("Je browser ondersteunt geen MediaRecorder voor ingebrande video-export. Kies 'Ondertitelspoor'.");
+    }
+
+    const preferMp4 = videoFormat === "mp4";
+    const candidates = preferMp4
+      ? ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
+      : ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+    const mimeType = candidates.find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
+    const recExt = mimeType.includes("mp4") ? "mp4" : "webm";
+
+    const offVideo = document.createElement("video");
+    offVideo.src = videoObjectUrl;
+    offVideo.playsInline = true;
+    offVideo.crossOrigin = "anonymous";
+    await new Promise((res, rej) => {
+      offVideo.onloadedmetadata = res;
+      offVideo.onerror = () => rej(new Error("Kon de video niet openen voor ingebrande export."));
+    });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = offVideo.videoWidth || 1280;
+    canvas.height = offVideo.videoHeight || 720;
+    const ctx = canvas.getContext("2d");
+
+    const canvasStream = canvas.captureStream(30);
+    let audioCtx = null;
+    let audioTracks = [];
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        audioCtx = new AudioCtx();
+        const srcNode = audioCtx.createMediaElementSource(offVideo);
+        const destNode = audioCtx.createMediaStreamDestination();
+        srcNode.connect(destNode);
+        audioTracks = destNode.stream.getAudioTracks();
+      }
+    } catch {
+      if (typeof offVideo.captureStream === "function") {
+        audioTracks = offVideo.captureStream().getAudioTracks();
+      }
+    }
+
+    const combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
+    const chunks = [];
+    const recorder = new MediaRecorder(combined, { mimeType, videoBitsPerSecond: 4_500_000 });
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) chunks.push(e.data);
+    };
+
+    const drawFrame = () => {
+      ctx.drawImage(offVideo, 0, 0, canvas.width, canvas.height);
+      const t = offVideo.currentTime;
+      const seg = workingSegments.find((s) => t >= s.start && t <= s.end);
+      if (seg && seg.text) {
+        const px = Math.max(16, Math.round((fontSize / 720) * canvas.height * 1.45));
+        const lineHeight = Math.round(px * 1.32);
+        ctx.font = `700 ${px}px "Segoe UI", system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const maxW = canvas.width * 0.84;
+        const lines = wrapSubtitleLines(ctx, seg.text, maxW);
+        const blockHeight = lines.length * lineHeight;
+        const baseY =
+          position === "top"
+            ? canvas.height * 0.08 + lineHeight / 2
+            : canvas.height * 0.92 - blockHeight + lineHeight / 2;
+
+        if (stylePreset === "cinema") {
+          const widest = Math.min(
+            maxW,
+            Math.max(...lines.map((l) => ctx.measureText(l).width)) + px * 1.2
+          );
+          ctx.fillStyle = "rgba(10, 12, 16, 0.8)";
+          ctx.fillRect((canvas.width - widest) / 2, baseY - lineHeight * 0.55, widest, blockHeight + px * 0.25);
+        }
+
+        ctx.lineWidth = Math.max(3, px * 0.14);
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "#0d0d0d";
+        ctx.fillStyle = stylePreset === "amber" ? "#ffd63b" : "#ffffff";
+
+        lines.forEach((line, idx) => {
+          const y = baseY + idx * lineHeight;
+          ctx.strokeText(line, canvas.width / 2, y, maxW);
+          ctx.fillText(line, canvas.width / 2, y, maxW);
+        });
+      }
+
+      if (offVideo.duration > 0) {
+        const ratio = Math.min(1, t / offVideo.duration);
+        const cap = videoFormat === recExt ? 98 : 54;
+        setExportProgress(
+          Math.max(4, Math.round(ratio * cap)),
+          `Ondertitels inbranden (${formatMMSS(t)} / ${formatMMSS(offVideo.duration)})…`
+        );
+      }
+
+      if (!offVideo.ended && !offVideo.paused) {
+        requestAnimationFrame(drawFrame);
+      }
+    };
+
+    const recordedPromise = new Promise((resolve) => {
+      recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
+    });
+
+    recorder.start(250);
+    offVideo.currentTime = 0;
+    await offVideo.play();
+    drawFrame();
+    await new Promise((resolve) => {
+      offVideo.onended = resolve;
+    });
+    recorder.stop();
+    const rawBlob = await recordedPromise;
+    if (audioCtx) {
+      await audioCtx.close().catch(() => {});
+    }
+
+    if (videoFormat === recExt) {
+      return { blob: rawBlob, ext: `.${recExt}` };
+    }
+
+    // Converteer opgenomen video naar het gekozen doelformaat (MP4, MOV, MKV of WebM) via FFmpeg.wasm
+    const conv = await runFfmpegWorkerRequest(
+      { action: "convert-video", blob: rawBlob, format: videoFormat },
+      (pct, message) => setExportProgress(pct, message)
+    );
+    return { blob: new Blob([conv.buffer], { type: conv.mime }), ext: conv.ext };
+  }
+
+  videoExportForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    exportError.hidden = true;
+    exportStatus.hidden = true;
+    exportDownloadLink.hidden = true;
+
+    if (!workingSegments.length) {
+      exportError.textContent = "Genereer eerst een transcript voordat je exporteert.";
+      exportError.hidden = false;
+      return;
+    }
+    if (!selectedFile) {
+      exportError.textContent =
+        "Geen videobestand geladen (in demo zonder video kun je hieronder wel .srt, .vtt, .ass, .txt en .json downloaden).";
+      exportError.hidden = false;
+      return;
+    }
+
+    const fd = new FormData(videoExportForm);
+    const videoFormat = String(fd.get("videoFormat") || "mp4");
+    const subtitleMode = String(fd.get("subtitleMode") || "soft");
+    const stylePreset = String(exportStylePreset.value || "classic");
+    const position = String(exportPosition.value || "bottom");
+    const fontSize = Number(exportFontSize.value || 22);
+    const baseName = selectedFile.name.replace(/\.[^.]+$/, "") || "video";
+
+    startVideoExportBtn.disabled = true;
+    try {
+      let outBlob;
+      let outExt;
+      const suffixTag = subtitleMode === "burn" ? "ingebrand" : "ondertiteld";
+
+      if (subtitleMode === "soft") {
+        setExportProgress(5, `FFmpeg.wasm koppelt ondertitelspoor aan ${videoFormat.toUpperCase()}…`);
+        const subtitleContent = videoFormat === "webm" ? currentResult.vtt : currentResult.srt;
+        const res = await runFfmpegWorkerRequest(
+          {
+            action: "mux-soft",
+            file: selectedFile,
+            format: videoFormat,
+            subtitleContent,
+            language: (currentResult && currentResult.language) || "nl",
+          },
+          (pct, message) => setExportProgress(pct, message)
+        );
+        outBlob = new Blob([res.buffer], { type: res.mime });
+        outExt = res.ext;
+      } else {
+        setExportProgress(4, "Realtime inbranden van ondertitels gestart…");
+        const burned = await exportBurnedVideoInBrowser(videoFormat, stylePreset, position, fontSize);
+        outBlob = burned.blob;
+        outExt = burned.ext;
+      }
+
+      setExportProgress(100, "Export gereed!");
+      const downloadName = `${baseName}_${suffixTag}${outExt}`;
+      triggerBlobDownload(outBlob, downloadName);
+      exportStatus.textContent = `Gelukt! '${downloadName}' (${formatFileSize(outBlob.size)}) is direct in je browser gemaakt en gedownload.`;
+      exportStatus.hidden = false;
+    } catch (err) {
+      const msg = err?.message || "Exporteren van de video is mislukt.";
+      exportError.textContent = /memory|oom|allocation/i.test(msg)
+        ? `${msg} Tip: bij hele grote video's in browsergeheugen kun je altijd losse .srt/.vtt ondertitels downloaden.`
+        : msg;
+      exportError.hidden = false;
+    } finally {
+      startVideoExportBtn.disabled = false;
+      setTimeout(() => setExportProgress(null), 1200);
+    }
+  });
+
+  openExportBtn.addEventListener("click", () => {
+    if (!exportDialog) return;
+    exportError.hidden = true;
+    exportStatus.hidden = true;
+    exportDialog.showModal();
+  });
+
+  document.querySelectorAll("[data-quick-export]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!currentResult || !workingSegments.length) return;
+      const kind = btn.dataset.quickExport;
+      if (kind === "srt") {
+        downloadFile(currentResult.srt, "srt", "text/plain;charset=utf-8");
+      } else if (kind === "vtt") {
+        downloadFile(currentResult.vtt, "vtt", "text/vtt;charset=utf-8");
+      } else if (kind === "ass") {
+        const ass = buildAssFromSegments(
+          workingSegments,
+          exportStylePreset.value,
+          Number(exportFontSize.value || 22),
+          exportPosition.value
+        );
+        downloadFile(ass, "ass", "text/plain;charset=utf-8");
+      } else if (kind === "txt") {
+        downloadFile(currentResult.txt, "txt", "text/plain;charset=utf-8");
+      } else if (kind === "json") {
+        downloadFile(buildJsonFromSegments(workingSegments), "json", "application/json;charset=utf-8");
+      } else if (kind === "chapters") {
+        try {
+          await navigator.clipboard.writeText(buildYouTubeChapters(workingSegments));
+          exportStatus.textContent = "YouTube-hoofdstukken gekopieerd naar je klembord.";
+          exportStatus.hidden = false;
+        } catch {
+          exportError.textContent = "Kopiëren naar klembord werd geblokkeerd door de browser.";
+          exportError.hidden = false;
+        }
+      }
+    });
+  });
+
   /* -------------------- Events -------------------- */
   function handleSelectedFile(file) {
     clearError();
@@ -619,7 +1046,13 @@
     }
     selectedFile = file;
     attachVideoPreview(file);
-    showStatus("Video geladen in je browser. Druk op 'Start AI-transcriptie' — er wordt niets geüpload.");
+    if (file.size > FFMPEG_THRESHOLD_BYTES) {
+      showStatus(
+        `Grote video geladen (${formatFileSize(file.size)}). Bij starten leest FFmpeg.wasm WORKERFS het geluidspoor direct in blokken uit — 100% lokaal in je browser.`
+      );
+    } else {
+      showStatus("Video geladen in je browser. Druk op 'Start AI-transcriptie' — er wordt niets geüpload.");
+    }
   }
 
   videoInput.addEventListener("change", () => {
@@ -726,8 +1159,13 @@
     submitBtn.disabled = true;
 
     try {
-      showStatus("Stap 1/2: Audio wordt in je browser uit de video gehaald (16 kHz)…");
-      setProgress(15, "Audio-spoor decoderen in browser…");
+      const useFfmpeg = file.size > FFMPEG_THRESHOLD_BYTES;
+      showStatus(
+        useFfmpeg
+          ? `Stap 1/2: Grote video (${formatFileSize(file.size)}) — FFmpeg.wasm WORKERFS haalt compact 16 kHz spraakspoor uit het bestand…`
+          : "Stap 1/2: Audio wordt in je browser uit de video gehaald (16 kHz)…"
+      );
+      setProgress(10, useFfmpeg ? "FFmpeg.wasm voorbereiden…" : "Audio-spoor decoderen in browser…");
       const { samples, duration } = await extractAudio16kHz(file);
 
       showStatus("Stap 2/2: Lokale Whisper AI verwerkt de spraak (100% privé op jouw apparaat)…");
@@ -738,7 +1176,7 @@
         mode: `whisper-${whisperResult.device}`,
         model: whisperResult.model,
         language: lang,
-        note: `Getranscribeerd met lokale Whisper AI (${whisperResult.device.toUpperCase()}) in je browser — geen server-upload en 100% privé.`,
+        note: `Getranscribeerd met lokale Whisper AI (${whisperResult.device.toUpperCase()}) in je browser — klik op 'Exporteer Video…' om je video met ondertitels op te slaan.`,
         segment_count: whisperResult.segments.length,
         segments: whisperResult.segments,
       });
@@ -770,15 +1208,19 @@
       URL.revokeObjectURL(videoObjectUrl);
       videoObjectUrl = null;
     }
+    if (exportObjectUrl) {
+      URL.revokeObjectURL(exportObjectUrl);
+      exportObjectUrl = null;
+    }
     videoPlayer.removeAttribute("src");
     videoPlayer.load();
     videoPlayer.classList.remove("has-video");
     playerEmpty.hidden = false;
     stageLed.classList.remove("is-ready", "is-active");
     stageDuration.textContent = "00:00";
-    fileSummary.textContent = `Kies of sleep een video (.mp4, .webm, .mov, .m4v, .mkv · max. ${MAX_MB} MB)`;
+    fileSummary.textContent = "Kies of sleep een video (.mp4, .webm, .mov, .m4v, .mkv · tot 1 GB)";
     kpiFile.textContent = "GEEN TAPE";
-    kpiFileSub.textContent = `MP4, WebM, MOV, MKV (max. ${MAX_MB} MB)`;
+    kpiFileSub.textContent = "MP4, WebM, MOV, MKV (tot 1 GB)";
     kpiSegments.textContent = "0 REGELS";
     kpiWords.textContent = "0 woorden";
     kpiEdits.textContent = "ORIGINEEL";
@@ -788,6 +1230,7 @@
     editorToolbar.hidden = true;
     transcriptNote.hidden = true;
     transcriptMeta.textContent = "Klik op een tijdcode-toets om te springen, of bewerk regels direct inline.";
+    exportDownloadLink.hidden = true;
     setExportEnabled(false);
   });
 
@@ -800,7 +1243,15 @@
   });
 
   downloadAssBtn.addEventListener("click", () => {
-    if (workingSegments.length) downloadFile(buildAssFromSegments(workingSegments), "ass", "text/plain;charset=utf-8");
+    if (workingSegments.length) {
+      const ass = buildAssFromSegments(
+        workingSegments,
+        exportStylePreset.value,
+        Number(exportFontSize.value || 22),
+        exportPosition.value
+      );
+      downloadFile(ass, "ass", "text/plain;charset=utf-8");
+    }
   });
 
   downloadTxtBtn.addEventListener("click", () => {

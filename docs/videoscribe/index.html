@@ -50,7 +50,7 @@
         <span class="tile-kicker">CH 01 · BRONVIDEO</span>
         <div class="lcd-well">
           <strong id="kpi-file" class="kpi-value">GEEN TAPE</strong>
-          <span id="kpi-file-sub" class="lcd-sub">MP4, WebM, MOV, MKV (max. 45 MB)</span>
+          <span id="kpi-file-sub" class="lcd-sub">MP4, WebM, MOV, MKV (tot 1 GB)</span>
         </div>
       </article>
 
@@ -97,7 +97,7 @@
               <video id="video-player" controls preload="metadata" aria-label="Geladen videospeler"></video>
               <div id="player-empty" class="stage-placeholder">
                 <p class="placeholder-title">NO VIDEO SIGNAL</p>
-                <p class="tile-sub">Sleep hieronder een filmpje in (max. 45 MB). Je video verlaat je browser nooit.</p>
+                <p class="tile-sub">Sleep hieronder een filmpje in (ook &gt;100 MB, tot 1 GB). Je video verlaat je browser nooit.</p>
               </div>
             </div>
           </div>
@@ -112,7 +112,7 @@
 
           <form id="transcribe-form" novalidate>
             <div class="field">
-              <label for="video-input">Videobestand kiezen (max. 45 MB)</label>
+              <label for="video-input">Videobestand kiezen (tot 1 GB)</label>
               <div id="dropzone" class="dropzone">
                 <input
                   id="video-input"
@@ -121,7 +121,7 @@
                   accept=".mp4,.webm,.mov,.m4v,.mkv,video/*"
                   required
                 >
-                <p id="file-summary" class="file-summary">Kies of sleep een video (.mp4, .webm, .mov, .m4v, .mkv · max. 45 MB)</p>
+                <p id="file-summary" class="file-summary">Kies of sleep een video (.mp4, .webm, .mov, .m4v, .mkv · tot 1 GB)</p>
               </div>
             </div>
 
@@ -133,7 +133,7 @@
                   <span class="switch-led" aria-hidden="true"></span>
                   <span class="seg-copy">
                     <strong>Lokaal AI (Whisper)</strong>
-                    <small>Gratis in je browser (eerste keer ~75 MB model-cache)</small>
+                    <small>Gratis in browser · gebruikt FFmpeg.wasm WORKERFS boven 45 MB</small>
                   </span>
                 </label>
 
@@ -193,7 +193,11 @@
             <p id="transcript-meta" class="tile-sub">Klik op een tijdcode-toets om te springen, of bewerk regels direct inline.</p>
           </div>
           <div class="export-bar">
-            <button id="download-srt" type="button" class="btn-export-primary" disabled>.srt</button>
+            <button id="open-export-btn" type="button" class="btn-export-primary" disabled>
+              <span class="btn-led-green" aria-hidden="true"></span>
+              <span>Exporteer Video…</span>
+            </button>
+            <button id="download-srt" type="button" class="btn-paper" disabled>.srt</button>
             <button id="download-vtt" type="button" class="btn-paper" disabled>.vtt</button>
             <button id="download-ass" type="button" class="btn-paper" disabled>.ass</button>
             <button id="download-txt" type="button" class="btn-paper" disabled>.txt</button>
@@ -234,17 +238,159 @@
           <ol id="transcript-list" class="transcript-list" aria-label="Bewerkbare tijdgestempelde transcriptregels"></ol>
           <div id="transcript-empty" class="empty-canvas">
             <p class="placeholder-title">STANDBY · NOG GEEN TRANSCRIPTIE</p>
-            <p class="tile-sub">Laad links een video (max. 45 MB) en druk op <strong>Start AI-transcriptie</strong>. Alles draait 100% privé in je eigen browser met lokale Whisper AI.</p>
+            <p class="tile-sub">Laad links een video (ook &gt;100 MB, tot 1 GB) en druk op <strong>Start AI-transcriptie</strong>. Alles draait 100% privé in je eigen browser.</p>
           </div>
         </div>
       </section>
     </div>
   </main>
 
+  <!-- Native Modal Dialog: 100% Browser Video & Transcript Export Studio -->
+  <dialog id="export-dialog" class="export-dialog" closedby="any" aria-labelledby="export-dialog-title">
+    <div class="dialog-chassis">
+      <div class="dialog-head">
+        <div>
+          <span class="tile-kicker">MASTERING &amp; EXPORT CONSOLE</span>
+          <h1 id="export-dialog-title" class="dialog-title">Video &amp; Transcript Exporteren</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" value="close" class="btn-ghost" aria-label="Sluit exportvenster">Sluiten ✕</button>
+        </form>
+      </div>
+
+      <div class="dialog-body">
+        <form id="video-export-form" class="export-section" novalidate>
+          <div class="export-section-head">
+            <h2>1. Video mét ondertitels exporteren (100% in browser)</h2>
+            <span id="export-engine-chip" class="mono-chip">FFmpeg.wasm + Canvas</span>
+          </div>
+
+          <fieldset class="choice-group">
+            <legend>Videoformaat</legend>
+            <div class="format-grid">
+              <label class="format-card" for="fmt-mp4">
+                <input id="fmt-mp4" type="radio" name="videoFormat" value="mp4" checked autofocus>
+                <span class="switch-led" aria-hidden="true"></span>
+                <span>
+                  <strong>MP4 (H.264 + AAC)</strong>
+                  <small>Universeel: YouTube, social, TV</small>
+                </span>
+              </label>
+
+              <label class="format-card" for="fmt-webm">
+                <input id="fmt-webm" type="radio" name="videoFormat" value="webm">
+                <span class="switch-led" aria-hidden="true"></span>
+                <span>
+                  <strong>WebM (VP8 + Opus)</strong>
+                  <small>Compact &amp; ideaal voor web</small>
+                </span>
+              </label>
+
+              <label class="format-card" for="fmt-mkv">
+                <input id="fmt-mkv" type="radio" name="videoFormat" value="mkv">
+                <span class="switch-led" aria-hidden="true"></span>
+                <span>
+                  <strong>MKV (Matroska)</strong>
+                  <small>Beste voor schakelbare ondertitels</small>
+                </span>
+              </label>
+
+              <label class="format-card" for="fmt-mov">
+                <input id="fmt-mov" type="radio" name="videoFormat" value="mov">
+                <span class="switch-led" aria-hidden="true"></span>
+                <span>
+                  <strong>MOV (QuickTime)</strong>
+                  <small>Premiere, DaVinci &amp; macOS</small>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="choice-group">
+            <legend>Ondertitel-methode</legend>
+            <div class="pill-row">
+              <label class="pill-radio" for="submode-soft">
+                <input id="submode-soft" type="radio" name="subtitleMode" value="soft" checked>
+                <span>Ondertitelspoor (razendsnel, verliesvrij via FFmpeg.wasm)</span>
+              </label>
+              <label class="pill-radio" for="submode-burn">
+                <input id="submode-burn" type="radio" name="subtitleMode" value="burn">
+                <span>Ingebrand in beeld (realtime browser-render)</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset id="burn-style-group" class="choice-group" hidden>
+            <legend>Opmaak ingebrande ondertitels</legend>
+            <div class="style-controls-grid">
+              <label class="select-field" for="export-style-preset">
+                <span>Stijl</span>
+                <select id="export-style-preset" name="stylePreset">
+                  <option value="classic" selected>Studio Klassiek (wit + rand)</option>
+                  <option value="cinema">Bioscoop Balk (donker kader)</option>
+                  <option value="amber">Amber Accent (warm geel)</option>
+                </select>
+              </label>
+
+              <label class="select-field" for="export-position">
+                <span>Positie</span>
+                <select id="export-position" name="position">
+                  <option value="bottom" selected>Onderaan beeld</option>
+                  <option value="top">Bovenaan beeld</option>
+                </select>
+              </label>
+
+              <label class="select-field" for="export-font-size">
+                <span>Tekstgrootte</span>
+                <select id="export-font-size" name="fontSize">
+                  <option value="18">Compact (18px)</option>
+                  <option value="22" selected>Normaal (22px)</option>
+                  <option value="28">Groot (28px)</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="export-progress-wrap" class="progress-wrap" hidden>
+            <div class="progress-head">
+              <span id="export-progress-label">Export voorbereiden…</span>
+              <span id="export-progress-pct" class="mono-chip">0%</span>
+            </div>
+            <progress id="export-progress-bar" max="100" value="0"></progress>
+          </div>
+
+          <div id="export-error" class="notice notice-error" role="alert" hidden></div>
+          <div id="export-status" class="notice notice-info" role="status" aria-live="polite" hidden></div>
+
+          <div class="dialog-actions">
+            <button id="start-video-export-btn" type="submit" class="btn-export-primary btn-full">
+              <span class="btn-led-green" aria-hidden="true"></span>
+              <span>Render &amp; Download Video</span>
+            </button>
+            <a id="export-download-link" class="btn-paper btn-download-link" hidden download>Opnieuw downloaden</a>
+          </div>
+        </form>
+
+        <section class="export-section" aria-labelledby="sub-files-heading">
+          <h2 id="sub-files-heading">2. Losse ondertitel- &amp; transcriptbestanden</h2>
+          <p class="tile-sub">Directe download van het huidige (bewerkte) transcript:</p>
+          <div class="sub-export-grid">
+            <button type="button" class="btn-paper" data-quick-export="srt">.srt (SubRip)</button>
+            <button type="button" class="btn-paper" data-quick-export="vtt">.vtt (WebVTT)</button>
+            <button type="button" class="btn-paper" data-quick-export="ass">.ass (Gestileerd)</button>
+            <button type="button" class="btn-paper" data-quick-export="txt">.txt (Platte tekst)</button>
+            <button type="button" class="btn-paper" data-quick-export="json">.json (Data)</button>
+            <button type="button" class="btn-paper" data-quick-export="chapters">YouTube-hoofdstukken</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>VideoScribe Studio · Statische Whisper AI Webversie op eddiecool.nl</span>
-      <span>100% browser-side (WebGPU/WASM) · Geen server-upload · Export naar .srt, .vtt, .ass, .txt &amp; .json</span>
+      <span>100% browser-side (WebGPU/WASM + FFmpeg.wasm) · Tot 1 GB · Export naar MP4 / WebM / MKV / MOV &amp; .srt/.vtt/.ass/.txt/.json</span>
     </div>
   </footer>
 

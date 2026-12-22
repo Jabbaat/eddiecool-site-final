@@ -20,6 +20,6 @@ Open daarna **`http://127.0.0.1:8080/videoscribe/`** (en test de link vanaf `htt
 | Onderdeel | Statische webversie (`eddiecool.nl/videoscribe/`) | Lokale desktop-versie (`VideoScribe-Studio`) |
 | --- | --- | --- |
 | **AI-motor** | Lokale Whisper AI (`onnx-community/whisper-base_timestamped`, WebGPU/WASM) + client-side *Snelle demo* | Lokale Whisper AI + optioneel Gemini 4 Neon via `GEMINI_API_KEY` |
-| **Max. bestandsgrootte** | **45 MB** (browser `OfflineAudioContext`) | **2 GB** (gestreamde server-upload + FFmpeg audio-extractie) |
-| **Exports** | `.srt`, `.vtt`, `.ass`, `.txt`, `.json`, klembord & YouTube-hoofdstukken | Zelfde tekst/ondertitels **plus** MP4/WebM/MKV/MOV video-export via FFmpeg |
+| **Max. bestandsgrootte** | **1 GB** op desktop (hybride: `≤ 45 MB` direct via Web Audio, `> 45 MB` via `../audio-studio/ffmpeg/` `WORKERFS` zonder volledige RAM-kopie) | **2 GB** (gestreamde server-upload + native FFmpeg audio-extractie) |
+| **Exports** | **Video met ondertitels** (MP4, WebM, MKV, MOV — schakelbaar ondertitelspoor via `FFmpeg.wasm` én ingebrand via Canvas + MediaRecorder) + `.srt`, `.vtt`, `.ass`, `.txt`, `.json`, klembord & YouTube-hoofdstukken | Zelfde formaten via native server-FFmpeg (snellere burn-in bij lange video's) |
 | **Backend nodig?** | Nee (GitHub Pages / elke statische host) | Ja (lokale Python `server.py`) |

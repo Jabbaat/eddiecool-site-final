@@ -11,7 +11,7 @@ Een 100% statische, client-side webversie van **VideoScribe Studio** in `eddieco
 - Tactiele Skeuomorfische Studio UI (**Zilver / Studio Dark / Auto**).
 - Live `<track>` WebVTT-ondertiteling, inline transcript-editor, zoeken, bulk *Vervang woord overal* en *Herstel origineel*.
 - Client-side exports: `.srt`, `.vtt`, `.ass`, `.txt`, `.json`, klembord-kopie en YouTube-hoofdstukken.
-- Realistische browserlimiet van maximaal **45 MB** per videobestand.
+- Hybride browser-limiet tot **1 GB (`1024 MB`)**: video's `≤ 45 MB` direct via `OfflineAudioContext`, video's `> 45 MB` via `ffmpeg-audio-worker.js` (hergebruikt `../audio-studio/ffmpeg/ffmpeg-core.js` + `ffmpeg-core.wasm` met `WORKERFS`).
 
 **Bewust buiten scope (blijft voorbehouden aan de lokale desktop-app in `VideoScribe-Studio`):**
 - Python HTTP-backend, `/api/*`-endpoints, Gemini 4 Neon (`GEMINI_API_KEY`) en server-side FFmpeg video-exports voor bestanden >100 MB.
@@ -24,7 +24,8 @@ eddiecool-site-final/docs/
 └── videoscribe/
     ├── index.html              # Semantische HTML5-structuur met uitsluitend relatieve paden (./)
     ├── styles.css              # Skeuomorfische Studio UI (gekopieerd, responsief, light/dark)
-    ├── app.js                  # 100% client-side state, 45 MB validatie, Web Audio, editor & exports
+    ├── app.js                  # 100% client-side state, 1 GB hybride audio-extractie, editor & exports
+    ├── ffmpeg-audio-worker.js  # ES-module Web Worker voor grote video's (>45 MB) via WORKERFS
     ├── whisper-worker.js       # ES-module Web Worker voor Whisper AI met CDN/offline-foutafhandeling
     ├── README.md               # Lokaal testen & verschillen t.o.v. de lokale desktop-versie
     ├── design.md               # Dit technisch ontwerp
